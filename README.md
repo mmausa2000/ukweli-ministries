@@ -7,6 +7,7 @@ Implemented from the Claude Design mock “Ukweli Ministries webpage mock” (`U
 ## Structure
 
 - `index.html` — home page (self-contained HTML/CSS/JS, no build step)
+- `about.html` — who we are: confession, the four ministries, leadership, reach and numbers (moved off the home page to keep it short)
 - `gallery.html` — photo gallery with category filters and a lightbox
 - `baptism-certificate.html` — anyone requests a bilingual (English/Swahili) baptism certificate with a passport photo cropped in the browser (35 × 45 mm); admins approve it in `admin.html`, then the requester's private link prints it
 - `admin.html` — upload/manage gallery photos and videos (requires the Rust server)
