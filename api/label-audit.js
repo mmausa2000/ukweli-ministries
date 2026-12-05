@@ -1,6 +1,9 @@
-// Public, read-only export of every gallery picture and its current labels.
+// Admin-only, read-only export of every gallery picture and its current labels.
+// (It was public; it lists every stored file and caption, so it now needs an
+// admin session. The gallery page shows the download button to admins only.)
 // Burst rows are expanded so each underlying picture receives its own code.
 
+import { isAdmin } from './_lib/auth.js';
 import { isDuplicateConventionExtra, organizeGalleryRow } from './_lib/gallery-organize.js';
 
 const STATIC_ITEMS = [
@@ -50,6 +53,10 @@ function expandItem(item, baseCode) {
 }
 
 export default async function handler(req, res) {
+  if (!(await isAdmin(req, req.query && req.query.token))) {
+    res.setHeader('Cache-Control', 'no-store');
+    return res.status(401).send('Sign in as a site admin to download the label audit.');
+  }
   try {
     const r = await fetch(
       `${process.env.SUPABASE_URL}/rest/v1/gallery_items?select=*&order=created_at.desc`,

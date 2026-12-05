@@ -7,6 +7,8 @@
 // refused the deploy; they are two halves of one flow, so this is where the
 // seam belongs. Both public URLs still work — the rewrite is not a function.
 //
+// Newsletter sign-ups ride here as well (step=subscribe, /api/subscribe).
+//
 // Baptism certificate requests ride here too (step=cert-sign / step=cert, and
 // GET step=cert for the requester's own link); see api/_lib/certificates.js.
 //
@@ -89,6 +91,40 @@ async function recordSubmission(req, res) {
   return res.status(200).json({ ok: true, pending: true });
 }
 
+// Newsletter sign-up (step=subscribe, reached as /api/subscribe via a rewrite in
+// vercel.json, so it costs no extra function). One row per address in
+// newsletter_subscribers; that table has RLS on and no policies, so only this
+// server-side insert can touch it. A repeat sign-up is a quiet success.
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+async function subscribe(req, res) {
+  const { email, website, source } = req.body || {};
+  // Honeypot: real people leave this empty. Bots fill it. Pretend success, drop it.
+  if (website) return res.status(200).json({ ok: true });
+  const address = String(email || '').trim().toLowerCase();
+  if (address.length > 254 || !EMAIL.test(address)) {
+    return res.status(400).json({ error: 'Please enter a valid email address.' });
+  }
+  const sr = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const r = await fetch(
+    `${process.env.SUPABASE_URL}/rest/v1/newsletter_subscribers?on_conflict=email`,
+    {
+      method: 'POST',
+      headers: {
+        apikey: sr,
+        Authorization: `Bearer ${sr}`,
+        'Content-Type': 'application/json',
+        Prefer: 'resolution=ignore-duplicates,return=minimal',
+      },
+      body: JSON.stringify({ email: address, source: clean(source, 40) || 'home' }),
+    },
+  );
+  if (!r.ok) {
+    console.error('subscribe', r.status, (await r.text()).slice(0, 200));
+    return res.status(502).json({ error: 'We could not save that just now. Please try again.' });
+  }
+  return res.status(200).json({ ok: true });
+}
+
 async function certificate(req, res) {
   const q = req.query || {};
   if (req.method === 'GET') {
@@ -117,6 +153,14 @@ export default async function handler(req, res) {
     }
   }
   if (req.method !== 'POST') return res.status(405).json({ error: 'method' });
+  if (step === 'subscribe') {
+    try {
+      return await subscribe(req, res);
+    } catch (e) {
+      console.error('subscribe', e);
+      return res.status(502).json({ error: 'We could not save that just now. Please try again.' });
+    }
+  }
   // The rewrite marks the signing step; a stray `filename` body is accepted too
   // so the older two-endpoint clients keep working from any cached page.
   const wantsSign = (req.query && req.query.step === 'sign') || !!(req.body && req.body.filename);
