@@ -8,7 +8,15 @@
 <link rel="icon" type="image/webp" href="assets/um-logo.webp">
 <meta property="og:title" content="Gallery — Ukweli Ministries">
 <meta property="og:description" content="Moments from the family: worship, fellowship, and the work of Ukweli Ministries.">
-<meta property="og:image" content="https://ukweliministries.org/assets/um-logo.png">
+<meta property="og:image" content="https://ukweliministries.org/assets/share.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Ukweli Ministries family gathered at church">
+<meta property="og:url" content="https://ukweliministries.org/gallery">
+<meta property="og:site_name" content="Ukweli Ministries">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://ukweliministries.org/assets/share.jpg">
+<link rel="canonical" href="https://ukweliministries.org/gallery">
 <meta property="og:type" content="website">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -201,7 +209,7 @@ main a.btn-clay,main a.btn-ink{width:100%;justify-content:center;text-align:cent
 </div>
 <div style="margin-top:20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap">
 <button type="button" id="share-open" class="btn-clay" style="display:inline-flex;align-items:center;gap:8px;padding:12px 20px;background:var(--clay,#B0542F);color:#FBF8F2;font:600 14.5px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;border:none;border-radius:var(--r,14px);cursor:pointer;box-shadow:0 1px 2px rgba(33,26,18,.16);transition:filter .18s,transform .18s">Share a photo</button>
-<a href="/api/label-audit" class="btn-ink" style="display:inline-flex;align-items:center;gap:8px;padding:12px 18px;background:transparent;color:#211A12;font:600 14px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;border:1px solid rgba(33,26,18,.22);border-radius:var(--r,14px);cursor:pointer;text-decoration:none;transition:all .18s">Download label audit (.txt)</a>
+<button type="button" id="audit-dl" class="btn-ink" hidden style="display:inline-flex;align-items:center;gap:8px;padding:12px 18px;background:transparent;color:#211A12;font:600 14px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;border:1px solid rgba(33,26,18,.22);border-radius:var(--r,14px);cursor:pointer;transition:all .18s">Download label audit (.txt)</button>
 <span style="font:500 13.5px/1.5 'Hanken Grotesk','Hanken Fallback',sans-serif;color:#8A7C68">Have a moment from the family? Add it, our team reviews every photo before it appears.</span>
 </div>
 </div>
@@ -519,6 +527,11 @@ main a.btn-clay,main a.btn-ink{width:100%;justify-content:center;text-align:cent
   }
 
   var lastRenderKey = '';
+  // Each activity group opens with its first few photos and a "Show all"
+  // button, so the page is a set of albums instead of one endless wall
+  // (hundreds of tiles ran to ~76,000px on a phone). Opened groups stay open.
+  var GROUP_LIMIT = (window.matchMedia && window.matchMedia('(max-width:600px)').matches) ? 4 : 8;
+  var openGroups = {};
   function renderGrid(filter) {
     var q = (currentQuery || '').trim().toLowerCase();
     var shown = ITEMS.filter(function (i) {
@@ -578,6 +591,10 @@ main a.btn-clay,main a.btn-ink{width:100%;justify-content:center;text-align:cent
     });
     var previousEvent = '';
     var previousCategory = '';
+    // A search or a small result shows everything; otherwise groups collapse.
+    var collapse = !q && shown.length > GROUP_LIMIT * 3;
+    var groupSeen = {};
+    var held = {};
     shown.forEach(function (item, idx) {
       var itemEvent = eventName(item);
       var itemCategory = categoryForView(item, filter);
@@ -607,6 +624,36 @@ main a.btn-clay,main a.btn-ink{width:100%;justify-content:center;text-align:cent
         appendTarget.appendChild(groupHeading);
         previousCategory = itemCategory;
       }
+      var tileKey = itemEvent + '\u0000' + itemCategory;
+      groupSeen[tileKey] = (groupSeen[tileKey] || 0) + 1;
+      if (collapse && !openGroups[tileKey] && groupCounts[tileKey] > GROUP_LIMIT + 2 && groupSeen[tileKey] > GROUP_LIMIT) {
+        if (!held[tileKey]) {
+          held[tileKey] = [];
+          appendTarget.appendChild(moreButton(tileKey, held[tileKey], groupCounts[tileKey] - GROUP_LIMIT));
+        }
+        held[tileKey].push({ item: item, idx: idx });
+        return;
+      }
+      appendTarget.appendChild(makeTile(item, idx));
+    });
+    grid.replaceChildren(frag);
+
+    function moreButton(key, list, extra) {
+      var more = document.createElement('button');
+      more.type = 'button';
+      more.className = 'gmore';
+      more.textContent = 'Show all ' + (extra + GROUP_LIMIT) + ' photos';
+      more.style.cssText = "grid-column:1/-1;justify-self:start;min-height:44px;padding:11px 18px;margin:2px 0 6px;background:transparent;color:#211A12;font:600 14px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;border:1px solid rgba(33,26,18,.22);border-radius:var(--r,14px);cursor:pointer";
+      more.addEventListener('click', function () {
+        openGroups[key] = true;
+        var rest = document.createDocumentFragment();
+        list.forEach(function (h) { rest.appendChild(makeTile(h.item, h.idx)); });
+        more.replaceWith(rest);
+      });
+      return more;
+    }
+
+    function makeTile(item, idx) {
       var btn = document.createElement('button');
       btn.className = 'gitem';
       btn.style.cssText = 'display:block;width:100%;border:none;padding:0;margin:0;background:none;cursor:pointer;text-align:left;font-family:inherit';
@@ -700,9 +747,8 @@ main a.btn-clay,main a.btn-ink{width:100%;justify-content:center;text-align:cent
         if (item.frames && item.frames.length > 1) openLightbox(item, item.frames, 0);
         else openLightbox(item);
       });
-      appendTarget.appendChild(btn);
-    });
-    grid.replaceChildren(frag);
+      return btn;
+    }
   }
 
   // Burst expander: opens a compact, scrollable strip of that moment's frames
@@ -986,9 +1032,36 @@ main a.btn-clay,main a.btn-ink{width:100%;justify-content:center;text-align:cent
   // right-click a tile for Delete / Edit / Move / Copy link. Everyone else
   // keeps the browser's normal context menu.
   var isAdminUser = !!(window.ukweliMe && window.ukweliMe.isAdmin);
+  // The label audit lists every stored file, so only admins see the button and
+  // the download is requested with their session (see api/label-audit.js).
+  var auditBtn = document.getElementById('audit-dl');
+  function syncAudit() { if (auditBtn) auditBtn.hidden = !isAdminUser; }
+  syncAudit();
   document.addEventListener('ukweli-me', function (e) {
     isAdminUser = !!(e.detail && e.detail.isAdmin);
     if (!isAdminUser) hideMenu();
+    syncAudit();
+  });
+  if (auditBtn) auditBtn.addEventListener('click', function () {
+    var label = auditBtn.textContent;
+    auditBtn.disabled = true; auditBtn.textContent = 'Preparing…';
+    adminToken().then(function (t) {
+      if (!t) throw new Error('Your session expired. Sign in again.');
+      return fetch('/api/label-audit', { headers: { Authorization: 'Bearer ' + t } });
+    }).then(function (r) {
+      if (!r.ok) throw new Error(r.status === 401 ? 'Only site admins can download the audit.' : 'Could not build the audit. Try again.');
+      return r.blob();
+    }).then(function (blob) {
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'ukweli-ministries-picture-label-audit.txt';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      auditBtn.textContent = label;
+    }).catch(function (err) {
+      auditBtn.textContent = (err && err.message) || 'Could not download.';
+      setTimeout(function () { auditBtn.textContent = label; }, 3500);
+    }).then(function () { auditBtn.disabled = false; });
   });
 
   var menuEl = null;
@@ -1144,16 +1217,16 @@ main a.btn-clay,main a.btn-ink{width:100%;justify-content:center;text-align:cent
 <form id="upForm" style="max-width:470px;width:100%;background:#F7F2EA;border-radius:var(--rlg,22px);padding:26px 24px;box-shadow:0 40px 90px -30px rgba(0,0,0,.65);animation:popIn .24s ease" novalidate>
 <div style="font-family:'Cormorant Garamond','Cormorant Fallback',serif;font-weight:600;font-size:26px;color:#211A12;margin-bottom:4px">Share a photo</div>
 <p style="font:500 14px/1.55 'Hanken Grotesk','Hanken Fallback',sans-serif;color:#8A7C68;margin:0 0 18px">Add a moment from the family. Our team reviews every photo before it appears on the gallery.</p>
-<label style="display:block;font:600 12.5px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#8A7C68;margin:0 0 7px">Photo or video</label>
+<label for="upFile" style="display:block;font:600 12.5px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#8A7C68;margin:0 0 7px">Photo or video</label>
 <input id="upFile" type="file" accept="image/*,video/*" style="width:100%;font:500 14px/1.4 'Hanken Grotesk','Hanken Fallback',sans-serif;color:#5B5044;margin-bottom:14px">
-<label style="display:block;font:600 12.5px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#8A7C68;margin:0 0 7px">Title</label>
+<label for="upTitle" style="display:block;font:600 12.5px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#8A7C68;margin:0 0 7px">Title</label>
 <input id="upTitle" type="text" maxlength="80" placeholder="e.g. After Sunday worship" style="width:100%;padding:12px 14px;border:1px solid #E0D6C4;background:#FBF8F2;border-radius:12px;font:500 15px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;color:#211A12;outline:none;margin-bottom:14px">
-<label style="display:block;font:600 12.5px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#8A7C68;margin:0 0 7px">Caption <span style="text-transform:none;font-weight:500">(optional)</span></label>
+<label for="upCap" style="display:block;font:600 12.5px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#8A7C68;margin:0 0 7px">Caption <span style="text-transform:none;font-weight:500">(optional)</span></label>
 <input id="upCap" type="text" maxlength="160" placeholder="A few words about the moment" style="width:100%;padding:12px 14px;border:1px solid #E0D6C4;background:#FBF8F2;border-radius:12px;font:500 15px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;color:#211A12;outline:none;margin-bottom:14px">
 <div style="display:flex;gap:12px;flex-wrap:wrap">
-<div style="flex:1;min-width:140px"><label style="display:block;font:600 12.5px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#8A7C68;margin:0 0 7px">Section</label>
+<div style="flex:1;min-width:140px"><label for="upCat" style="display:block;font:600 12.5px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#8A7C68;margin:0 0 7px">Section</label>
 <select id="upCat" style="width:100%;padding:12px 14px;border:1px solid #E0D6C4;background:#FBF8F2;border-radius:12px;font:500 15px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;color:#211A12;outline:none"><option>Community</option><option>Worship</option><option>Missions</option><option>Media</option></select></div>
-<div style="flex:1;min-width:140px"><label style="display:block;font:600 12.5px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#8A7C68;margin:0 0 7px">Your name <span style="text-transform:none;font-weight:500">(optional)</span></label>
+<div style="flex:1;min-width:140px"><label for="upName" style="display:block;font:600 12.5px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#8A7C68;margin:0 0 7px">Your name <span style="text-transform:none;font-weight:500">(optional)</span></label>
 <input id="upName" type="text" maxlength="60" placeholder="Shown as credit" style="width:100%;padding:12px 14px;border:1px solid #E0D6C4;background:#FBF8F2;border-radius:12px;font:500 15px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;color:#211A12;outline:none"></div>
 </div>
 <input id="upHp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
@@ -1210,9 +1283,13 @@ main a.btn-clay,main a.btn-ink{width:100%;justify-content:center;text-align:cent
       .then(function (r) { return r.json(); })
       .then(function (u) {
         if (!u.uploadUrl) throw new Error(u.error || 'Could not start the upload.');
-        return fetch(u.uploadUrl, {
-          method: 'PUT', headers: { 'Content-Type': f.type || 'application/octet-stream' }, body: f
-        }).then(function (r) {
+        // Multipart with cacheControl, the same shape Supabase's own client
+        // sends: without it the file is stored as "no-cache" and every visit
+        // downloads it again. Names are unique, so a long cache is safe.
+        var fd = new FormData();
+        fd.append('cacheControl', '31536000');
+        fd.append('', f);
+        return fetch(u.uploadUrl, { method: 'PUT', body: fd }).then(function (r) {
           if (!r.ok) throw new Error('The file upload did not finish. Please try again.');
           return u.path;
         });

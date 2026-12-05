@@ -31,6 +31,12 @@ a{color:inherit}
 .nav-links{display:flex;align-items:center;gap:26px;flex-wrap:wrap;justify-content:flex-end;flex:1 1 auto}
 .nav-links a{font:600 14.5px/1 var(--sans);color:#3F382E;text-decoration:none;transition:color .18s}
 .nav-links a:hover,.nav-links a.on{color:var(--clay)}
+.head-end{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.nav-burger{display:none;flex-direction:column;align-items:center;justify-content:center;gap:5px;width:44px;height:42px;padding:0;background:transparent;border:1px solid rgba(33,26,18,.18);border-radius:12px;cursor:pointer}
+.nav-burger span{width:18px;height:2px;background:#211A12;border-radius:2px;transition:transform .22s,opacity .18s}
+.nav-burger[aria-expanded="true"] span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.nav-burger[aria-expanded="true"] span:nth-child(2){opacity:0}
+.nav-burger[aria-expanded="true"] span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
 
 /* Page */
 .wrap{max-width:1180px;margin:0 auto;padding:60px 32px 96px}
@@ -145,9 +151,16 @@ input:focus{border-color:var(--clay);box-shadow:0 0 0 3px rgba(176,84,47,.12)}
 .layout{grid-template-columns:1fr}
 .preview-col{position:static}
 }
+@media (max-width:920px){
+.site-head nav{position:relative}
+.nav-burger{display:inline-flex}
+.nav-links{display:none;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:stretch;gap:0;padding:6px 20px 14px;background:#F7F2EA;border-bottom:1px solid rgba(33,26,18,.12);box-shadow:0 24px 40px -26px rgba(33,26,18,.45)}
+.nav-links.open{display:flex}
+.nav-links a{font-size:16px;padding:14px 4px;border-bottom:1px solid rgba(33,26,18,.07)}
+.nav-links a:last-child{border-bottom:none}
+}
 @media (max-width:720px){
 .site-head nav{padding:12px 16px}
-.nav-links{display:none}
 .wrap{padding:36px 16px 72px}
 .card{padding:20px 16px}
 .row2{grid-template-columns:1fr}
@@ -173,14 +186,19 @@ main,.wrap,.layout,.preview-col{display:block!important;padding:0!important;marg
 <header class="site-head">
 <nav>
 <a href="/" class="brand"><b>Ukweli</b><span>Ministries</span></a>
-<div class="nav-links">
-<a href="/#mission">About</a>
+<div class="nav-links" id="site-links">
 <a href="/#worship">Worship</a>
+<a href="/#watch">Watch</a>
+<a href="/#mission">About</a>
 <a href="/missions">Missions</a>
 <a href="/gallery">Gallery</a>
-<a href="/baptism-certificate" class="on">Certificates</a>
+<a href="/baptism-certificate" class="on" aria-current="page">Certificates</a>
+<a href="/#give">Give</a>
 </div>
+<div class="head-end">
 <span id="auth-nav"></span>
+<button class="nav-burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-links"><span></span><span></span><span></span></button>
+</div>
 </nav>
 </header>
 
@@ -339,6 +357,20 @@ main,.wrap,.layout,.preview-col{display:block!important;padding:0!important;marg
 </div>
 </main>
 
+<script>
+(function () {
+  var burger = document.querySelector('.nav-burger');
+  var links = document.getElementById('site-links');
+  if (!burger || !links) return;
+  burger.addEventListener('click', function () {
+    var open = links.classList.toggle('open');
+    burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  links.addEventListener('click', function (e) {
+    if (e.target.closest('a')) { links.classList.remove('open'); burger.setAttribute('aria-expanded', 'false'); }
+  });
+})();
+</script>
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };

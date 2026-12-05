@@ -51,5 +51,9 @@ Each new request emails everyone in `UKWELI_ADMIN_EMAILS` (`api/_lib/notify.js`)
 ## Notes
 
 - Filled in: map (Google Maps embed), Watch-section video cards (real broadcasts + thumbnails), and app cards (live-site screenshots). Still placeholders awaiting real photos: hero image, leadership portraits, and the gallery tiles.
-- The newsletter form validates and remembers signup in `localStorage`; connect it to a real mailing-list backend when available.
+- The newsletter form saves to Supabase (`newsletter_subscribers`, see `supabase/newsletter_subscribers.sql`) through `api/submit.js?step=subscribe`, reached as `/api/subscribe` by a rewrite. The success message only shows once the server accepts the address. Admins see the list (and a copy-all button) in `admin.html`, served by `api/pending.js?kind=subscribers`.
+- `/api/label-audit` is admin-only; the gallery shows its download button to signed-in admins.
+- `vercel.json` also sets security headers, a one-day cache for images in `assets/`, and sends `www` to the bare domain. `robots.txt`, `sitemap.xml` and `404.html` live at the root.
+- Home page photos are served from `assets/sm/` (right-sized copies); the full-size originals stay in `assets/`. `assets/share.jpg` is the 1200×630 link-preview image.
+- Browser uploads to Storage send `cacheControl` (multipart) so files are cacheable; file names are unique, so the cache is long.
 - “Give Once” / “Partner Monthly” buttons currently anchor to the Give section — point them at a giving provider when one is chosen.
