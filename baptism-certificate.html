@@ -25,7 +25,9 @@ a{color:inherit}
 /* Header */
 .site-head{position:sticky;top:0;z-index:50;background:rgba(247,242,234,.9);backdrop-filter:saturate(1.1) blur(10px);-webkit-backdrop-filter:saturate(1.1) blur(10px);border-bottom:1px solid rgba(33,26,18,.08)}
 .site-head nav{max-width:1180px;margin:0 auto;padding:15px 32px;display:flex;align-items:center;justify-content:space-between;gap:24px}
-.brand{display:flex;flex-direction:column;line-height:.86;text-decoration:none}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none;flex-shrink:0}
+.brand-col{display:flex;flex-direction:column;line-height:.86}
+.brand-mark{width:42px;height:42px;border-radius:50%;flex-shrink:0;box-shadow:0 1px 3px rgba(33,26,18,.28)}
 .brand b{font:600 25px/1 var(--serif);letter-spacing:.02em;color:var(--ink)}
 .brand span{font:600 9.5px/1 var(--sans);letter-spacing:.36em;text-transform:uppercase;color:var(--clay);margin-top:4px}
 .nav-links{display:flex;align-items:center;gap:26px;flex-wrap:wrap;justify-content:flex-end;flex:1 1 auto}
@@ -158,6 +160,13 @@ input:focus{border-color:var(--clay);box-shadow:0 0 0 3px rgba(176,84,47,.12)}
 .nav-links.open{display:flex}
 .nav-links a{font-size:16px;padding:14px 4px;border-bottom:1px solid rgba(33,26,18,.07)}
 .nav-links a:last-child{border-bottom:none}
+.nav-links #auth-nav{display:block;width:100%;min-width:0;min-height:0;margin-top:14px}
+.nav-links #auth-nav>button,.nav-links #auth-nav>div{display:flex!important;width:100%!important}
+.nav-links #auth-nav>div{flex-direction:column}
+.nav-links #auth-nav button{width:100%!important;min-height:50px;padding:14px 16px!important;font-size:16px!important;justify-content:center}
+.nav-links #auth-nav>div>div{position:static!important;margin-top:8px;box-shadow:none!important;width:100%}
+.nav-links #auth-nav>div>div a,.nav-links #auth-nav>div>div button{border-bottom:none;font-size:15px;padding:13px;min-height:0;justify-content:flex-start}
+.brand-mark{width:38px;height:38px}
 }
 @media (max-width:720px){
 .site-head nav{padding:12px 16px}
@@ -185,7 +194,7 @@ main,.wrap,.layout,.preview-col{display:block!important;padding:0!important;marg
 
 <header class="site-head">
 <nav>
-<a href="/" class="brand"><b>Ukweli</b><span>Ministries</span></a>
+<a href="/" class="brand" aria-label="Ukweli Ministries, home"><img class="brand-mark" src="/assets/sm/um-logo.webp" width="42" height="42" alt="" decoding="async"><div class="brand-col"><b>Ukweli</b><span>Ministries</span></div></a>
 <div class="nav-links" id="site-links">
 <a href="/#worship">Worship</a>
 <a href="/#watch">Watch</a>
@@ -201,6 +210,22 @@ main,.wrap,.layout,.preview-col{display:block!important;padding:0!important;marg
 </div>
 </nav>
 </header>
+<script>
+(function () {
+  // Phones and tablets: sign-in sits inside the menu instead of the header row.
+  var auth = document.getElementById('auth-nav');
+  var links = document.querySelector('.nav-links');
+  if (!auth || !links || !window.matchMedia) return;
+  var home = auth.parentNode, next = auth.nextSibling;
+  var mq = window.matchMedia('(max-width:920px)');
+  function place() {
+    if (mq.matches) { if (auth.parentNode !== links) links.appendChild(auth); }
+    else if (auth.parentNode !== home) home.insertBefore(auth, next);
+  }
+  place();
+  if (mq.addEventListener) mq.addEventListener('change', place); else if (mq.addListener) mq.addListener(place);
+})();
+</script>
 
 <main>
 <div class="wrap">

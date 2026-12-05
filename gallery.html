@@ -130,6 +130,55 @@ main a.btn-clay,main a.btn-ink{width:100%;justify-content:center;text-align:cent
 #ghero .ghdots i{width:6px;height:6px;border-radius:50%;background:rgba(247,242,234,.45);transition:background .3s,width .3s}
 #ghero .ghdots i.on{background:#F7F2EA;width:18px;border-radius:3px}
 @media(max-width:600px){#ghero{aspect-ratio:16/10}}
+
+/* ---------- Header (Dec 2026): logo mark, fewer links, Give button, and on
+   phones a one-line notice bar with sign-in inside the menu ---------- */
+.ann-bar{max-width:1180px;margin:0 auto;padding:8px 24px;display:flex;gap:8px 20px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center}
+.ann-bar .ann-text{display:inline-flex;align-items:center;gap:9px}
+.ann-bar .ann-dot{width:7px;height:7px;border-radius:50%;background:var(--clay,#B0542F);animation:livePulse 2.4s infinite;flex-shrink:0}
+.ann-bar .ann-short{display:none}
+.ann-bar a{color:var(--wheat,#C0913C);text-decoration:none;font-weight:600;white-space:nowrap}
+.brand-link{display:flex;align-items:center;gap:11px;text-decoration:none;flex-shrink:0}
+.brand-mark{width:42px;height:42px;border-radius:50%;flex-shrink:0;box-shadow:0 1px 3px rgba(33,26,18,.28)}
+.brand-text{display:flex;flex-direction:column;line-height:.86}
+.brand-text>span:first-child{font:600 25px/1 'Cormorant Garamond','Cormorant Fallback',serif;letter-spacing:.02em;color:#211A12}
+.brand-text>span:last-child{font:600 9.5px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;letter-spacing:.36em;text-transform:uppercase;color:var(--clay,#B0542F);margin-top:4px}
+.nav-links a{position:relative;padding:9px 0}
+.nav-links a::after{content:'';position:absolute;left:0;right:0;bottom:1px;height:2px;border-radius:2px;background:var(--clay,#B0542F);transform:scaleX(0);transform-origin:left;transition:transform .2s ease}
+.nav-links a:hover::after,.nav-links a.on::after{transform:scaleX(1)}
+.nav-links a.on{color:var(--clay,#B0542F)!important}
+.nav-links .m-only{display:none!important}
+.header-actions{display:flex;align-items:center;gap:10px;flex-shrink:0}
+.head-give{display:inline-flex;align-items:center;padding:11px 18px;background:transparent;color:#211A12;font:600 14px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;border-radius:var(--r,14px);text-decoration:none;border:1px solid rgba(33,26,18,.22);transition:all .18s}
+.head-give:hover{background:#211A12;color:#F7F2EA;border-color:#211A12}
+/* Desktop: sign-in is a quiet text link so the row is not three buttons */
+.header-actions #auth-nav.signed-out button{border-color:transparent!important;padding-left:8px!important;padding-right:8px!important;color:#5B5044!important}
+.header-actions #auth-nav.signed-out button:hover{color:var(--clay,#B0542F)!important}
+.header-actions #auth-nav{min-width:0!important}
+@media (max-width:1120px){.brand-mark{width:38px;height:38px}}
+@media (max-width:920px){
+.ann-bar{padding:8px 16px}
+.nav-links{padding:4px 20px 18px!important}
+.nav-links a{padding:15px 4px!important;font-size:17px!important}
+.nav-links a::after{display:none}
+.nav-links .m-only{display:block!important}
+.head-give{display:none}
+/* Sign-in lives in the menu on phones (moved there by the header script) */
+.nav-links #auth-nav{display:block!important;width:100%!important;min-width:0!important;min-height:0!important;margin-top:14px}
+.nav-links #auth-nav>button,.nav-links #auth-nav>div{display:flex!important;width:100%!important}
+.nav-links #auth-nav>div{flex-direction:column}
+.nav-links #auth-nav button{width:100%!important;height:auto!important;min-height:50px;padding:14px 16px!important;font-size:16px!important;justify-content:center;gap:9px!important;overflow:visible!important}
+.nav-links #auth-nav.signed-out button::before{content:none!important}
+.nav-links #auth-nav.signed-in button span{display:inline!important}
+.nav-links #auth-nav>div>div{position:static!important;margin-top:8px;box-shadow:none!important;width:100%}
+.nav-links #auth-nav>div>div a,.nav-links #auth-nav>div>div button{font-size:15px!important;padding:13px!important;border-bottom:none!important;min-height:0;justify-content:flex-start}
+}
+@media (max-width:600px){
+.ann-bar .ann-full,.ann-bar a{display:none}
+.ann-bar .ann-short{display:inline}
+.brand-mark{width:36px;height:36px}
+.brand-text>span:first-child{font-size:23px}
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
 <script src="assets/auth.js" defer></script>
@@ -140,34 +189,52 @@ main a.btn-clay,main a.btn-ink{width:100%;justify-content:center;text-align:cent
 
 <!-- ANNOUNCEMENT BAR -->
 <div style="background:#221A12;color:#EDE3D2;font:500 13px/1.4 'Hanken Grotesk','Hanken Fallback',sans-serif">
-<div style="max-width:1180px;margin:0 auto;padding:9px 32px;display:flex;gap:10px 20px;align-items:center;justify-content:center;flex-wrap:wrap;text-align:center">
-<span style="display:inline-flex;align-items:center;gap:9px"><span style="width:7px;height:7px;border-radius:50%;background:var(--clay,#B0542F);animation:livePulse 2.4s infinite"></span>Join us this Sunday: IBADA at 9:00 AM · 2401 Scott Blvd SE, Iowa City</span>
-<a href="https://www.youtube.com/c/UkweliMinistries" target="_blank" rel="noopener" style="color:var(--wheat,#C0913C);text-decoration:none;font-weight:600;white-space:nowrap">Watch live ↗</a>
+<div class="ann-bar">
+<span class="ann-text"><span class="ann-dot"></span><span class="ann-full">Join us this Sunday: IBADA at 9:00 AM · 2401 Scott Blvd SE, Iowa City</span><span class="ann-short">Sundays 9:00 AM · 2401 Scott Blvd SE</span></span>
+<a href="https://www.youtube.com/c/UkweliMinistries" target="_blank" rel="noopener">Watch live ↗</a>
 </div>
 </div>
 
 <header id="top" style="position:sticky;top:0;z-index:50;background:rgba(247,242,234,0.82);backdrop-filter:saturate(1.1) blur(10px);-webkit-backdrop-filter:saturate(1.1) blur(10px);border-bottom:1px solid rgba(33,26,18,0.07);transition:box-shadow .3s ease,background .3s ease">
-<nav class="header-nav" style="max-width:1180px;margin:0 auto;padding:15px 32px;display:flex;align-items:center;justify-content:space-between;gap:24px">
-<a href="/" style="display:flex;flex-direction:column;line-height:.86;text-decoration:none">
-<span style="font:600 25px/1 'Cormorant Garamond','Cormorant Fallback',serif;letter-spacing:.02em;color:#211A12">Ukweli</span>
-<span style="font:600 9.5px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;letter-spacing:.36em;text-transform:uppercase;color:var(--clay,#B0542F);margin-top:4px">Ministries</span>
+<nav class="header-nav" aria-label="Main" style="max-width:1180px;margin:0 auto;padding:12px 32px;display:flex;align-items:center;justify-content:space-between;gap:24px">
+<a href="/" class="brand-link" aria-label="Ukweli Ministries, home">
+<img class="brand-mark" src="/assets/sm/um-logo.webp" width="42" height="42" alt="" decoding="async">
+<span class="brand-text"><span>Ukweli</span><span>Ministries</span></span>
 </a>
-<div class="nav-links" style="display:flex;align-items:center;gap:28px;flex-wrap:wrap;justify-content:flex-end;flex:1 1 auto">
-<a href="/about" class="nav-link" style="font:600 14.5px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;color:#3F382E;text-decoration:none;transition:color .18s">About</a>
+<div class="nav-links" id="site-menu" style="display:flex;align-items:center;gap:30px;flex-wrap:wrap;justify-content:flex-end;flex:1 1 auto">
 <a href="/#worship" class="nav-link" style="font:600 14.5px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;color:#3F382E;text-decoration:none;transition:color .18s">Worship</a>
 <a href="/#watch" class="nav-link" style="font:600 14.5px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;color:#3F382E;text-decoration:none;transition:color .18s">Watch</a>
-<a href="/#apps" class="nav-link" style="font:600 14.5px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;color:#3F382E;text-decoration:none;transition:color .18s">Apps</a>
+<a href="/about" class="nav-link" style="font:600 14.5px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;color:#3F382E;text-decoration:none;transition:color .18s">About</a>
 <a href="/missions" class="nav-link" style="font:600 14.5px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;color:#3F382E;text-decoration:none;transition:color .18s">Missions</a>
-<a href="/gallery" style="font:600 14.5px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;color:var(--clay,#B0542F);text-decoration:none">Gallery</a>
-<a href="/#give" class="nav-link" style="font:600 14.5px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;color:#3F382E;text-decoration:none;transition:color .18s">Give</a>
+<a href="/gallery" class="nav-link on" style="font:600 14.5px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;color:#3F382E;text-decoration:none;transition:color .18s" aria-current="page">Gallery</a>
+<a href="/#apps" class="nav-link m-only" style="font:600 14.5px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;color:#3F382E;text-decoration:none;transition:color .18s">Apps</a>
+<a href="/baptism-certificate" class="nav-link m-only" style="font:600 14.5px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;color:#3F382E;text-decoration:none;transition:color .18s">Baptism Certificate</a>
+<a href="/#give" class="nav-link m-only" style="font:600 14.5px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;color:#3F382E;text-decoration:none;transition:color .18s">Give</a>
 </div>
-<div style="display:flex;align-items:center;gap:12px;flex-shrink:0">
+<div class="header-actions">
 <span id="auth-nav"></span>
+<a href="/#give" class="head-give">Give</a>
 <a href="https://www.youtube.com/c/UkweliMinistries" target="_blank" rel="noopener" class="btn-clay" style="display:inline-flex;align-items:center;gap:8px;padding:11px 18px;background:var(--clay,#B0542F);color:#FBF8F2;font:600 14px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;border-radius:var(--r,14px);text-decoration:none;box-shadow:0 1px 2px rgba(33,26,18,.16);transition:filter .18s,transform .18s"><span style="width:6px;height:6px;border-radius:50%;background:#FBF8F2;animation:livePulse 2.4s infinite"></span>Watch Live</a>
-<button class="nav-burger" type="button" aria-label="Open menu" aria-expanded="false"><span></span><span></span><span></span></button>
+<button class="nav-burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><span></span><span></span><span></span></button>
 </div>
 </nav>
 </header>
+<script>
+(function () {
+  // Phones and tablets: sign-in sits inside the menu instead of the header row.
+  var auth = document.getElementById('auth-nav');
+  var links = document.querySelector('.nav-links');
+  if (!auth || !links || !window.matchMedia) return;
+  var home = auth.parentNode, next = auth.nextSibling;
+  var mq = window.matchMedia('(max-width:920px)');
+  function place() {
+    if (mq.matches) { if (auth.parentNode !== links) links.appendChild(auth); }
+    else if (auth.parentNode !== home) home.insertBefore(auth, next);
+  }
+  place();
+  if (mq.addEventListener) mq.addEventListener('change', place); else if (mq.addListener) mq.addListener(place);
+})();
+</script>
 
 <main>
 
