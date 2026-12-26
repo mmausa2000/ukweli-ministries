@@ -352,12 +352,12 @@ div.apps-grid .card-app>div:last-child>span{font-size:13px!important}
 <div style="display:flex;flex-wrap:wrap;gap:26px;align-items:stretch;margin-bottom:26px">
 <a id="feat-link" href="https://www.youtube.com/watch?v=jH-ZvhfceRw" target="_blank" rel="noopener" style="flex:1 1 460px;text-decoration:none;display:block;position:relative;border-radius:var(--rlg,22px);overflow:hidden;border:1px solid rgba(237,227,210,.14)">
 <div style="aspect-ratio:16/9;background:#2A2018;display:grid;place-items:center;position:relative">
-<img loading="lazy" decoding="async" id="feat-img" src="assets/sm/yt-jH-ZvhfceRw.webp" alt="Latest Sunday worship broadcast" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
+<img loading="lazy" decoding="async" id="feat-img" src="assets/sm/yt-jH-ZvhfceRw.webp" alt="Featured Ukweli video" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
 <div style="position:relative;width:78px;height:78px;border-radius:50%;background:rgba(247,242,234,.14);border:1px solid rgba(247,242,234,.5);display:grid;place-items:center;backdrop-filter:blur(3px)"><div style="width:0;height:0;border-style:solid;border-width:12px 0 12px 20px;border-color:transparent transparent transparent #F7F2EA;margin-left:5px"></div></div>
-<span style="position:absolute;top:16px;left:16px;display:inline-flex;align-items:center;gap:7px;background:var(--clay,#B0542F);color:#FBF8F2;font:600 11px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:6px 11px;border-radius:8px"><span style="width:6px;height:6px;border-radius:50%;background:#FBF8F2"></span>Live Broadcast</span>
+<span style="position:absolute;top:16px;left:16px;display:inline-flex;align-items:center;gap:7px;background:var(--clay,#B0542F);color:#FBF8F2;font:600 11px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:6px 11px;border-radius:8px"><span style="width:6px;height:6px;border-radius:50%;background:#FBF8F2"></span>Featured Video</span>
 </div>
 <div style="padding:20px 22px;background:#2A2018;display:flex;align-items:center;justify-content:space-between;gap:16px">
-<div><div style="font-family:'Cormorant Garamond','Cormorant Fallback',serif;font-weight:600;font-size:24px;color:#F6EEDE" id="feat-title">IBADA 24 · 2026</div><div style="font:500 13px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;color:#A2917A;margin-top:4px">Sunday worship service</div></div>
+<div><div style="font-family:'Cormorant Garamond','Cormorant Fallback',serif;font-weight:600;font-size:24px;color:#F6EEDE" id="feat-title">IBADA 24 · 2026</div><div style="font:500 13px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;color:#A2917A;margin-top:4px">From our YouTube channel</div></div>
 <span style="font:600 13.5px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;color:var(--wheat,#C0913C);white-space:nowrap">Watch ↗</span>
 </div>
 </a>
@@ -672,6 +672,7 @@ div.apps-grid .card-app>div:last-child>span{font-size:13px!important}
       var fl = document.getElementById('feat-link');
       fl.href = 'https://www.youtube.com/watch?v=' + f.id;
       var fi = document.getElementById('feat-img');
+      fi.alt = f.title || f.label || "Featured Ukweli video";
       setYouTubeThumbnail(fi, f.id);
       document.getElementById('feat-title').textContent = f.label;
       (v.recent || []).slice(0, 3).forEach(function (r2, i) {
@@ -680,6 +681,7 @@ div.apps-grid .card-app>div:last-child>span{font-size:13px!important}
         var t = document.getElementById('vt' + (i + 1));
         if (!a || !im || !t) return;
         a.href = 'https://www.youtube.com/watch?v=' + r2.id;
+        im.alt = r2.title || r2.label || "Ukweli video";
         setYouTubeThumbnail(im, r2.id);
         t.textContent = r2.label;
       });
