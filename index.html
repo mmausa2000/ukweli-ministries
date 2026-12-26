@@ -635,7 +635,7 @@ div.apps-grid .card-app>div:last-child>span{font-size:13px!important}
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var v = (emailInput.value || '').trim();
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) {
+    if (v.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) {
       errBox.textContent = 'Please enter a valid email address.';
       errBox.hidden = false;
       return;
