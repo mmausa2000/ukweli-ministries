@@ -57,4 +57,4 @@ Each new request emails everyone in `UKWELI_ADMIN_EMAILS` (`api/_lib/notify.js`)
 - `vercel.json` also sets security headers, a one-day cache for images in `assets/`, and sends `www` to the bare domain. `robots.txt`, `sitemap.xml` and `404.html` live at the root.
 - Home page photos are served from `assets/sm/` (right-sized copies); the full-size originals stay in `assets/`. `assets/share.jpg` is the 1200×630 link-preview image.
 - Browser uploads to Storage send `cacheControl` (multipart) so files are cacheable; file names are unique, so the cache is long.
-- “Give Once” / “Partner Monthly” buttons currently anchor to the Give section — point them at a giving provider when one is chosen.
+- “Give Once” and “Partner Monthly” open the approved PayPal donation page; monthly donors select the recurring option there. The Cash App button opens the approved cashtag.
