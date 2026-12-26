@@ -22,9 +22,10 @@ export default async function handler(req, res) {
     const pick = (ibada.length >= 4 ? ibada : vids).slice(0, 4);
 
     const label = (v) => {
-      const m = v.title.match(/IBADA\s*(\d+)/i);
-      const year = v.published.slice(0, 4);
-      if (m) return `IBADA ${m[1]} · ${year}`;
+      // A newly uploaded recording can be from an earlier year; use an
+      // explicitly stated service year, not the upload timestamp.
+      const m = v.title.match(/IBADA\s*(\d+)(?:\s*[·–—-]?\s*\(((?:19|20)\d{2})\))?/i);
+      if (m) return `IBADA ${m[1]}${m[2] ? ' · ' + m[2] : ''}`;
       const t = v.title.split('|')[0].trim();
       return t.length > 42 ? t.slice(0, 42) + '…' : t;
     };
