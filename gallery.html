@@ -117,6 +117,10 @@ main a.btn-clay,main a.btn-ink{width:100%;justify-content:center;text-align:cent
 @font-face{font-family:'Hanken Fallback';src:local('Arial');size-adjust:97%;ascent-override:92%;descent-override:24%;line-gap-override:0%}
 @font-face{font-family:'Cormorant Fallback';src:local('Georgia');size-adjust:88%;ascent-override:95%;descent-override:28%;line-gap-override:0%}
 #lb-prev:hover,#lb-next:hover{background:rgba(20,15,9,.78)}
+/* Keep long upload forms and photo captions reachable on short phone screens. */
+#upForm,#lightbox-card{max-height:calc(100vh - 56px);max-height:calc(100dvh - 56px);overflow-y:auto;overscroll-behavior:contain}
+#lightbox-card{overflow-y:auto!important}
+@media(max-width:600px){#upModal,#lightbox{padding:12px!important}#upForm,#lightbox-card{max-height:calc(100vh - 24px);max-height:calc(100dvh - 24px)}}
 /* Compact auto-rotating showcase (camera-forward, not a giant collage tile). */
 #ghero{position:relative;max-width:1180px;margin:0 auto 26px;border-radius:16px;overflow:hidden;border:1px solid #E7DECF;box-shadow:0 10px 30px -18px rgba(33,26,18,.4);cursor:pointer;background:#211A12;aspect-ratio:21/9;display:none}
 #ghero.on{display:block}
