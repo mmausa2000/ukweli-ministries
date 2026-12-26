@@ -6,14 +6,26 @@
   if (!mount) return;
   var sb = window.supabase.createClient('https://prrrxklacammcjovnfbc.supabase.co', 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InBycnJ4a2xhY2FtbWNqb3ZuZmJjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODMzNDYzMTAsImV4cCI6MjA5ODkyMjMxMH0.gmgJiEJDbEmiLiUsXKCrfXLQUITtVK-KtB_mJeyk_cU');
   window.ukweliAuth = sb;
-  var session = null, me = null, open = false;
+  var session = null, me = null, open = false, activeMenu = null, activeButton = null;
 
   function firstName(s) {
     var n = (me && me.name) || (s.user && s.user.user_metadata && (s.user.user_metadata.full_name || s.user.user_metadata.name)) || s.user.email;
     return String(n).split(' ')[0];
   }
 
+  function closeMenu() {
+    open = false;
+    if (activeMenu) activeMenu.style.display = 'none';
+    if (activeButton) activeButton.setAttribute('aria-expanded', 'false');
+  }
+  document.addEventListener('click', function () { if (open) closeMenu(); });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && open) { closeMenu(); if (activeButton) activeButton.focus(); }
+  });
+
   function render() {
+    closeMenu();
+    activeMenu = activeButton = null;
     mount.className = session ? 'signed-in' : 'signed-out';
     mount.textContent = '';
     if (!session) {
@@ -33,8 +45,22 @@
     b.type = 'button';
     var md = (session.user && session.user.user_metadata) || {};
     var av = md.avatar_url || md.picture || '';
-    b.innerHTML = (av ? '<img src="' + av + '" alt="" style="width:22px;height:22px;border-radius:50%;object-fit:cover" referrerpolicy="no-referrer" onerror="this.style.display=\'none\'">' : '') +
-      '<span>' + firstName(session) + '</span><span style="font-size:10px">\u25BE</span>';
+    if (/^https:\/\//i.test(av)) {
+      var avatar = document.createElement('img');
+      avatar.src = av; avatar.alt = '';
+      avatar.style.cssText = 'width:22px;height:22px;border-radius:50%;object-fit:cover';
+      avatar.referrerPolicy = 'no-referrer';
+      avatar.addEventListener('error', function () { avatar.style.display = 'none'; });
+      b.appendChild(avatar);
+    }
+    var name = document.createElement('span');
+    name.textContent = firstName(session);
+    b.appendChild(name);
+    var caret = document.createElement('span');
+    caret.style.fontSize = '10px'; caret.textContent = '\u25BE';
+    b.appendChild(caret);
+    b.setAttribute('aria-expanded', 'false');
+    b.setAttribute('aria-haspopup', 'true');
     b.style.cssText = 'display:inline-flex;align-items:center;gap:8px;padding:9px 14px;background:transparent;border:1px solid rgba(33,26,18,.22);color:#211A12;border-radius:14px;font:600 14px/1 \'Hanken Grotesk\',\'Hanken Fallback\',sans-serif;cursor:pointer';
     var menu = document.createElement('div');
     menu.style.cssText = 'position:absolute;top:calc(100% + 8px);right:0;min-width:180px;background:#FBF8F2;border:1px solid #EAE1D1;border-radius:14px;box-shadow:0 20px 44px -18px rgba(33,26,18,.4);padding:6px;display:none;z-index:60';
@@ -59,12 +85,14 @@
       document.dispatchEvent(new CustomEvent('ukweli-me', { detail: null }));
       render();
     }); });
+    activeMenu = menu;
+    activeButton = b;
     b.addEventListener('click', function (e) {
       e.stopPropagation();
       open = !open;
       menu.style.display = open ? 'block' : 'none';
+      b.setAttribute('aria-expanded', String(open));
     });
-    document.addEventListener('click', function () { if (open) { open = false; menu.style.display = 'none'; } });
     wrap.appendChild(b); wrap.appendChild(menu);
     mount.appendChild(wrap);
   }
