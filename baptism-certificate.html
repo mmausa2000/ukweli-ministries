@@ -526,7 +526,7 @@ main,.wrap,.layout,.preview-col{display:block!important;padding:0!important;marg
     // ---- Passport photo: pick, then pan/zoom inside a 35×45 frame ----
     var OUT_W = 700, OUT_H = 900; // 35×45 mm at about 500 dpi
     var fileEl = $('f-photo'), frame = $('ph-frame'), canvas = $('ph-canvas'), zoom = $('ph-zoom');
-    var img = null, scale = 1, minScale = 1, ox = 0, oy = 0;
+    var img = null, scale = 1, minScale = 1, ox = 0, oy = 0, photoRevision = 0;
 
     function pick() { fileEl.click(); }
     $('ph-empty').addEventListener('click', pick);
@@ -546,6 +546,14 @@ main,.wrap,.layout,.preview-col{display:block!important;padding:0!important;marg
     fileEl.addEventListener('change', function () { if (fileEl.files[0]) loadFile(fileEl.files[0]); fileEl.value = ''; });
 
     function setStage(s) {
+      if (s !== 'done') {
+        photoRevision++;
+        photoBlob = null;
+        if (photoUrl) URL.revokeObjectURL(photoUrl);
+        photoUrl = '';
+        $('ph-thumb').removeAttribute('src');
+        paint(current());
+      }
       $('ph-empty').hidden = s !== 'empty';
       $('ph-crop').hidden = s !== 'crop';
       $('ph-done').hidden = s !== 'done';
@@ -555,17 +563,26 @@ main,.wrap,.layout,.preview-col{display:block!important;padding:0!important;marg
       if (!/^image\//.test(f.type)) return show($('f-msg'), 'err', 'Please choose a photo (JPEG, PNG or similar).');
       if (f.size > 25 * 1024 * 1024) return show($('f-msg'), 'err', 'That photo is too large. Please use one under 25 MB.');
       $('f-msg').hidden = true;
+      img = null;
+      setStage('crop');
+      var revision = photoRevision;
+      $('ph-use').disabled = true;
+      canvas.width = 1; // clear the previous image while the replacement loads
       var url = URL.createObjectURL(f);
       var im = new Image();
       im.onload = function () {
+        URL.revokeObjectURL(url);
+        if (revision !== photoRevision) return;
         img = im;
-        setStage('crop');
         fitFrame();
         zoom.value = 1;
         setScale(minScale, true);
+        $('ph-use').disabled = false;
       };
       im.onerror = function () {
         URL.revokeObjectURL(url);
+        if (revision !== photoRevision) return;
+        setStage('empty');
         show($('f-msg'), 'err', 'This photo could not be opened. Try a JPEG or PNG. On iPhone, a screenshot of the photo works too.');
       };
       im.src = url;
@@ -634,6 +651,9 @@ main,.wrap,.layout,.preview-col{display:block!important;padding:0!important;marg
     });
 
     $('ph-use').addEventListener('click', function () {
+      if (!img || $('ph-use').disabled) return;
+      var revision = photoRevision;
+      $('ph-use').disabled = true;
       var out = document.createElement('canvas');
       out.width = OUT_W; out.height = OUT_H;
       var k = OUT_W / frame.clientWidth, ctx = out.getContext('2d');
@@ -642,6 +662,8 @@ main,.wrap,.layout,.preview-col{display:block!important;padding:0!important;marg
       ctx.imageSmoothingQuality = 'high';
       ctx.drawImage(img, ox * k, oy * k, img.naturalWidth * scale * k, img.naturalHeight * scale * k);
       out.toBlob(function (b) {
+        if (revision !== photoRevision) return;
+        $('ph-use').disabled = false;
         if (!b) return show($('f-msg'), 'err', 'Could not prepare the photo. Please try another one.');
         photoBlob = b;
         if (photoUrl) URL.revokeObjectURL(photoUrl);
@@ -658,9 +680,11 @@ main,.wrap,.layout,.preview-col{display:block!important;padding:0!important;marg
       var msg = $('f-msg'), btn = $('f-submit'), d = current();
       if (!d.full_name) return show(msg, 'err', 'Please enter the full name.');
       if (!d.baptism_date) return show(msg, 'err', 'Please enter the date of baptism.');
+      if (d.baptism_date > todayIso()) return show(msg, 'err', 'The date of baptism cannot be in the future.');
+      if (d.birth_date && d.birth_date > d.baptism_date) return show(msg, 'err', 'The date of birth must come before the date of baptism.');
       if (!d.place) return show(msg, 'err', 'Please enter where the baptism took place.');
       if (!d.officiant) return show(msg, 'err', 'Please enter who performed the baptism.');
-      if (!photoBlob) return show(msg, 'err', $('ph-crop').hidden ? 'Please add a passport photo.' : 'Press “Use this photo” to finish cropping your photo.');
+      if (!photoBlob || $('ph-done').hidden) return show(msg, 'err', $('ph-crop').hidden ? 'Please add a passport photo.' : 'Press “Use this photo” to finish cropping your photo.');
 
       btn.disabled = true; show(msg, 'ok', 'Sending, one moment…');
       fetch('/api/submit?step=cert-sign', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}' })
