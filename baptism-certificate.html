@@ -63,6 +63,12 @@ label span{text-transform:none;letter-spacing:0;font-weight:500}
 input[type=text],input[type=date],input[type=email]{width:100%;padding:12px 14px;border:1px solid #E0D6C4;background:#fff;border-radius:12px;font:500 15px/1.2 var(--sans);color:var(--ink);outline:none;transition:border-color .18s,box-shadow .18s}
 input:focus{border-color:var(--clay);box-shadow:0 0 0 3px rgba(176,84,47,.12)}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.shipping{border-top:1px solid #EAE1D1;margin-top:24px;padding-top:20px}
+.shipping h3{font:600 19px/1.2 var(--serif);color:var(--ink);margin:0 0 4px}
+.shipping .check{display:flex;align-items:flex-start;gap:10px;font:600 14px/1.5 var(--sans);letter-spacing:0;text-transform:none;color:var(--ink);margin:14px 0 8px;cursor:pointer}
+.shipping .check input{width:18px;height:18px;margin:2px 0 0;flex:none;accent-color:var(--clay)}
+.shipping fieldset{border:0;padding:0;margin:0;min-width:0}
+
 .hint{font:500 13px/1.55 var(--sans);color:#8A7C68;margin:8px 0 0}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:14px 22px;background:var(--clay);color:#FBF8F2;font:600 15px/1 var(--sans);border:none;border-radius:var(--r);cursor:pointer;text-decoration:none;transition:filter .18s,transform .18s}
 .btn:hover{filter:brightness(.93);transform:translateY(-1px)}
@@ -271,6 +277,26 @@ main,.wrap,.layout,.preview-col{display:block!important;padding:0!important;marg
 </datalist>
 <label for="f-contact">Email or phone <span>(optional, only our leaders see it)</span></label>
 <input type="text" id="f-contact" maxlength="120" autocomplete="email" placeholder="So we can reach you about the request">
+
+<section class="shipping" aria-labelledby="shipping-heading">
+<h3 id="shipping-heading">Mailing address · Anwani ya posta</h3>
+<p class="hint">You can print your approved certificate for free. If you would like a physical copy mailed to you, our leaders will review the shipping request. Your address is only visible to our approved admins.</p>
+<label class="check" for="f-shipping"><input type="checkbox" id="f-shipping" aria-controls="shipping-fields">Request a physical certificate by mail</label>
+<fieldset id="shipping-fields" hidden disabled aria-label="Mailing address">
+<label for="f-address1">Address line 1 · <span>Anwani</span></label>
+<input type="text" id="f-address1" maxlength="140" autocomplete="shipping address-line1" placeholder="Street, house number or P.O. Box" required>
+<label for="f-address2">Address line 2 <span>(optional)</span></label>
+<input type="text" id="f-address2" maxlength="140" autocomplete="shipping address-line2" placeholder="Apartment, building or extra details">
+<label for="f-locality">City, town or village · <span>Mji au kijiji</span></label>
+<input type="text" id="f-locality" maxlength="100" autocomplete="shipping address-level2" required>
+<label for="f-region">State, region or province <span>(if applicable)</span></label>
+<input type="text" id="f-region" maxlength="100" autocomplete="shipping address-level1">
+<label for="f-postal">Postal or ZIP code <span>(if applicable)</span></label>
+<input type="text" id="f-postal" maxlength="30" autocomplete="shipping postal-code">
+<label for="f-country">Country · <span>Nchi</span></label>
+<input type="text" id="f-country" maxlength="100" autocomplete="shipping country-name" required>
+</fieldset>
+</section>
 </div>
 
 <div class="card">
@@ -319,6 +345,7 @@ main,.wrap,.layout,.preview-col{display:block!important;padding:0!important;marg
 <div class="kicker" style="margin-bottom:10px">Asante · Thank you</div>
 <h2>Your request was sent</h2>
 <p class="hint" style="font-size:15px">Our leaders will review it soon. Save this private link. Open it any time to check the status, then print your certificate once it is approved.</p>
+<p class="hint" id="sent-shipping-note" hidden>Your mailing request was included. Our leaders will review the shipping details.</p>
 <div class="copyrow"><input type="text" id="sent-link" readonly><button type="button" class="btn" id="sent-copy">Copy</button></div>
 <div class="actions" style="justify-content:center"><a class="btn ghost" id="sent-open" href="#">Open my certificate</a></div>
 </div>
@@ -500,6 +527,26 @@ main,.wrap,.layout,.preview-col{display:block!important;padding:0!important;marg
   function requestMode() {
     var fields = { full_name: 'f-name', baptism_date: 'f-bdate', birth_date: 'f-dob', place: 'f-place', officiant: 'f-off', contact: 'f-contact' };
     $('f-bdate').max = $('f-dob').max = todayIso();
+    var shippingFields = {
+      line1: 'f-address1', line2: 'f-address2', locality: 'f-locality',
+      region: 'f-region', postal_code: 'f-postal', country: 'f-country'
+    };
+    function toggleShipping() {
+      var selected = $('f-shipping').checked;
+      $('shipping-fields').hidden = !selected;
+      $('shipping-fields').disabled = !selected;
+    }
+    $('f-shipping').addEventListener('change', toggleShipping);
+    toggleShipping();
+    function mailingAddress() {
+      if (!$('f-shipping').checked) return null;
+      var address = {};
+      Object.keys(shippingFields).forEach(function (k) {
+        address[k] = $(shippingFields[k]).value.trim();
+      });
+      return address;
+    }
+
     var photoBlob = null, photoUrl = '';
 
     function current() {
@@ -684,6 +731,12 @@ main,.wrap,.layout,.preview-col{display:block!important;padding:0!important;marg
       if (d.birth_date && d.birth_date > d.baptism_date) return show(msg, 'err', 'The date of birth must come before the date of baptism.');
       if (!d.place) return show(msg, 'err', 'Please enter where the baptism took place.');
       if (!d.officiant) return show(msg, 'err', 'Please enter who performed the baptism.');
+      var shipping = mailingAddress();
+      if (shipping) {
+        if (!shipping.line1) return show(msg, 'err', 'Please enter the address line 1 for shipping.');
+        if (!shipping.locality) return show(msg, 'err', 'Please enter the city, town or village for shipping.');
+        if (!shipping.country) return show(msg, 'err', 'Please enter the country for shipping.');
+      }
       if (!photoBlob || $('ph-done').hidden) return show(msg, 'err', $('ph-crop').hidden ? 'Please add a passport photo.' : 'Press “Use this photo” to finish cropping your photo.');
 
       btn.disabled = true; show(msg, 'ok', 'Sending, one moment…');
@@ -703,6 +756,7 @@ main,.wrap,.layout,.preview-col{display:block!important;padding:0!important;marg
             body: JSON.stringify({
               full_name: d.full_name, baptism_date: d.baptism_date, birth_date: d.birth_date,
               place: d.place, officiant: d.officiant, contact: d.contact,
+              shipping_address: shipping,
               photo_path: path, website: $('f-hp').value
             })
           });
@@ -718,6 +772,7 @@ main,.wrap,.layout,.preview-col{display:block!important;padding:0!important;marg
           $('cert-form').hidden = true;
           $('mine').hidden = true;
           $('sent').hidden = false;
+          $('sent-shipping-note').hidden = !shipping;
           $('sent-link').value = location.origin + link;
           $('sent-open').href = link;
           window.scrollTo({ top: 0, behavior: 'smooth' });
