@@ -51,7 +51,8 @@ export function galleryTags(row) {
 
 function cleanPath(url) {
   try { return decodeURIComponent(new URL(String(url || '')).pathname); } catch {}
-  return decodeURIComponent(String(url || '').split('?')[0].split('#')[0]);
+  const path = String(url || '').split('?')[0].split('#')[0];
+  try { return decodeURIComponent(path); } catch { return path; }
 }
 
 export function galleryLocation(url) {
