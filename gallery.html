@@ -528,7 +528,7 @@ main a.btn-clay,main a.btn-ink{width:100%;justify-content:center;text-align:cent
   var heroTimer = null, heroKey = '';
   function buildHero(pool) {
     var pics = (pool || []).filter(function (i) { return i.img && i.kind !== 'video'; }).slice(0, 6);
-    var key = pics.map(function (i) { return i.img; }).join(',');
+    var key = JSON.stringify(pics.map(function (i) { return [i.img, i.cat || '', i.label || '']; }));
     if (key === heroKey) return;          // same set -> keep the running rotation
     heroKey = key;
     if (heroTimer) { clearInterval(heroTimer); heroTimer = null; }
@@ -558,7 +558,10 @@ main a.btn-clay,main a.btn-ink{width:100%;justify-content:center;text-align:cent
     function go(n) {
       slides.forEach(function (s, k) { s.classList.toggle('show', k === n); });
       dots.querySelectorAll('i').forEach(function (d, k) { d.classList.toggle('on', k === n); });
-      cap.innerHTML = '<span>' + (pics[n].cat || '') + '</span><b>' + (pics[n].label || '') + '</b>';
+      cap.textContent = '';
+      var category = document.createElement('span'); category.textContent = pics[n].cat || '';
+      var label = document.createElement('b'); label.textContent = pics[n].label || '';
+      cap.appendChild(category); cap.appendChild(label);
       at = n;
     }
     go(0);
@@ -1274,11 +1277,11 @@ main a.btn-clay,main a.btn-ink{width:100%;justify-content:center;text-align:cent
       // API returns { items, people }; tolerate the old bare-array shape too.
       var uploaded = Array.isArray(data) ? data : (data && data.items);
       if (!Array.isArray(uploaded)) return;
-      if (data && data.people) PEOPLE_AVATARS = data.people;
+      PEOPLE_AVATARS = (data && data.people) || {};
       var fresh = JSON.stringify(data);
       try { localStorage.setItem('ukweli-gallery-v1', fresh); } catch (e) {}
       if (fresh === JSON.stringify(cachedUploads)) return;
-      if (uploaded.length) mergeUploaded(uploaded);
+      mergeUploaded(uploaded);
     })
     .catch(function () {});
 })();
