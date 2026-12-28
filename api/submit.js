@@ -73,7 +73,20 @@ async function recordSubmission(req, res) {
   if (by) C = (C ? C + ' ' : '') + '(submitted by ' + by + ')';
 
   const sr = process.env.SUPABASE_SERVICE_ROLE_KEY;
-  const url = `${process.env.SUPABASE_URL}/storage/v1/object/public/gallery/${path}`;
+  const base = process.env.SUPABASE_URL;
+  const url = `${base}/storage/v1/object/public/gallery/${path}`;
+  const headers = { apikey: sr, Authorization: `Bearer ${sr}` };
+  // The visitor must actually finish the upload before we create a review row.
+  const uploaded = await fetch(`${base}/storage/v1/object/gallery/${path}`, {
+    method: 'HEAD', headers,
+  });
+  if (uploaded.status === 400 || uploaded.status === 404) {
+    return res.status(400).json({ error: 'Please finish uploading the photo or video first.' });
+  }
+  if (!uploaded.ok) throw new Error(`upload check ${uploaded.status}`);
+  const existing = await fetch(`${base}/rest/v1/gallery_items?url=eq.${encodeURIComponent(url)}&select=id&limit=1`, { headers });
+  if (!existing.ok) throw new Error(`submission check ${existing.status}`);
+  if ((await existing.json()).length) return res.status(200).json({ ok: true, pending: true });
   const r = await fetch(`${process.env.SUPABASE_URL}/rest/v1/gallery_items`, {
     method: 'POST',
     headers: {
