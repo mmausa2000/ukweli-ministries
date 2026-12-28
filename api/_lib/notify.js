@@ -33,28 +33,21 @@ async function send({ subject, html, text }) {
   if (!r.ok) throw new Error(`resend ${r.status}: ${(await r.text()).slice(0, 200)}`);
 }
 
-// A new baptism certificate request is waiting for review. No photo, no link
-// to the requester's private page: just enough to go and open /admin.
-export async function notifyCertRequest(fields, origin) {
-  const rows = [
-    ['Name', fields.full_name],
-    ['Baptism date', fields.baptism_date],
-    ['Place', fields.place],
-    ['Baptized by', fields.officiant],
-    ['Contact', fields.contact || '—'],
-  ];
-  const admin = `${origin}/admin`;
+// A neutral alert points administrators to the signed-in website. Never
+// disclose applicant details, photos or addresses in email, and never trust
+// a request's Host header for an administrative link.
+export async function notifyCertRequest(fields, _origin) {
+  const admin = 'https://ukweliministries.org/admin#certs';
+  const test = fields.full_name === 'SYNTHETIC NOTIFICATION QA - DO NOT PROCESS'
+    && fields.place === 'QA only' && fields.officiant === 'QA only';
+  const message = test
+    ? 'This is a synthetic website notification test. No real certificate request needs processing.'
+    : 'A new baptism certificate request is waiting for approval.';
   try {
     await send({
-      subject: `New baptism certificate request: ${fields.full_name}`,
-      text: `A new baptism certificate request is waiting for approval.\n\n${rows
-        .map(([k, v]) => `${k}: ${v}`)
-        .join('\n')}\n\nReview it: ${admin}`,
-      html: `<p>A new baptism certificate request is waiting for approval.</p>
-<table cellpadding="4" style="border-collapse:collapse">${rows
-        .map(([k, v]) => `<tr><td style="color:#8A7C68">${esc(k)}</td><td><b>${esc(v)}</b></td></tr>`)
-        .join('')}</table>
-<p><a href="${esc(admin)}" style="color:#B0542F">Review it in the admin page</a></p>`,
+      subject: test ? '[TEST] Baptism certificate notification' : 'New baptism certificate request',
+      text: `${message}\n\nReview it: ${admin}`,
+      html: `<p>${esc(message)}</p><p><a href="${esc(admin)}" style="color:#B0542F">Review it in the admin page</a></p>`,
     });
   } catch (e) {
     console.error('notifyCertRequest', e.message);
