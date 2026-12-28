@@ -36,6 +36,34 @@ const isFuture = (s) => new Date(s + 'T00:00:00Z') > new Date(Date.now() + 864e5
 
 export const isCertId = (id) => UUID_RE.test(String(id || ''));
 
+// Shipping is optional. A null address means digital certificate only. Keep
+// omitted fields out of patches so older clients do not erase existing addresses.
+const SHIPPING_FIELDS = [
+  ['line1', 'Address line 1', 140, true],
+  ['line2', 'Address line 2', 140, false],
+  ['locality', 'City, town or village', 100, true],
+  ['region', 'State, region or province', 100, false],
+  ['postal_code', 'Postal or ZIP code', 30, false],
+  ['country', 'Country', 100, true],
+];
+
+function readShipping(address) {
+  if (address === null) return { address: null };
+  if (!address || typeof address !== 'object' || Array.isArray(address)) {
+    return { error: 'Please enter a valid mailing address.' };
+  }
+  const out = {};
+  for (const [key, label, max, required] of SHIPPING_FIELDS) {
+    const value = address[key];
+    if (value != null && typeof value !== 'string') return { error: `Please enter a valid ${label.toLowerCase()}.` };
+    const trimmed = (value || '').replace(/[\u0000-\u001f\u007f]/g, ' ').trim();
+    if (trimmed.length > max) return { error: `${label} must be ${max} characters or fewer.` };
+    if (required && !trimmed) return { error: `Please enter the ${label.toLowerCase()} for shipping.` };
+    out[key] = trimmed;
+  }
+  return { address: out };
+}
+
 // The editable details, checked the same way for a visitor's request and an
 // admin's correction. Returns { fields } or { error }.
 export function readFields(body) {
@@ -59,6 +87,11 @@ export function readFields(body) {
   }
   if (!fields.place) return { error: 'Please enter where the baptism took place.' };
   if (!fields.officiant) return { error: 'Please enter who performed the baptism.' };
+  if (Object.prototype.hasOwnProperty.call(b, 'shipping_address')) {
+    const shipping = readShipping(b.shipping_address);
+    if (shipping.error) return { error: shipping.error };
+    fields.shipping_address = shipping.address;
+  }
   return { fields };
 }
 
@@ -121,7 +154,9 @@ export async function createRequest(body, origin) {
   });
   const rows = await r.json();
   if (!r.ok) throw new Error(rows.message || `insert ${r.status}`);
-  await notifyCertRequest(fields, origin);
+  // The mailing address stays in the authenticated admin view, never in email.
+  const { shipping_address: _shipping, ...notificationFields } = fields;
+  await notifyCertRequest(notificationFields, origin);
   return { status: 200, body: { ok: true, id: rows[0].id, key: access_key } };
 }
 
@@ -131,7 +166,7 @@ export async function readRequest(id, key) {
     return { status: 404, body: { error: 'Certificate not found.' } };
   }
   const r = await fetch(
-    `${base()}/rest/v1/baptism_certificates?id=eq.${id}&access_key=eq.${key}&select=*`,
+    `${base()}/rest/v1/baptism_certificates?id=eq.${id}&access_key=eq.${key}&select=id,status,full_name,birth_date,baptism_date,place,officiant,cert_no,approved_at,photo_path`,
     { headers: sr() },
   );
   if (!r.ok) throw new Error(`supabase ${r.status}`);
@@ -153,6 +188,7 @@ export async function listRequests() {
   return rows.map((x) => ({
     ...publicView(x, photos),
     contact: x.contact,
+    shipping_address: x.shipping_address || null,
     created_at: x.created_at,
     link: `/baptism-certificate?id=${x.id}&key=${x.access_key}`,
   }));
