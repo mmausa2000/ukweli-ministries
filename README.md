@@ -39,6 +39,8 @@ python3 -m http.server 8000
 
 Run `supabase/baptism_certificates.sql` once in the Supabase SQL editor. It creates the `baptism_certificates` table (RLS on, no anon access) and the private `certificates` photo bucket. The feature reuses existing functions to stay under the Vercel Hobby 12-function limit: `api/submit.js?step=cert-sign|cert` (public request and private-link view), `api/pending.js?kind=certificates` and `api/moderate.js` with `kind: "certificate"` (admin review).
 
+For an existing certificate database, apply `supabase/baptism_certificate_shipping.sql` before deploying the optional physical-certificate mailing address form. The address is private to authenticated admins, who can review or correct it. The requester's private certificate link, printed certificate, and notification email never include the shipping address. Existing requests do not need an address and are unaffected.
+
 Each new request emails everyone in `UKWELI_ADMIN_EMAILS` (`api/_lib/notify.js`) through Resend, installed from the Vercel Marketplace (`RESEND_API_KEY`). Set `NOTIFY_FROM` (e.g. `Ukweli Ministries <noreply@ukweliministries.org>`) once the domain is verified in Resend. A failed email never blocks the request.
 
 ## Leadership
