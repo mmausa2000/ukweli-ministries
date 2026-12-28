@@ -38,40 +38,45 @@ export default async function handler(req, res) {
   if (!reset && !path) return res.status(400).json({ error: 'missing path' });
 
   try {
-    // Remove the previous override (row + stored file) for this slot.
-    const q = await fetch(
-      `${base}/rest/v1/gallery_items?cat=eq._site&label=eq.${encodeURIComponent(slot)}&select=id,url`,
-      { headers: h },
-    );
-    const old = q.ok ? await q.json() : [];
-    const marker = '/storage/v1/object/public/gallery/';
-    for (const row of old) {
-      const idx = row.url.indexOf(marker);
-      if (idx !== -1) {
-        await fetch(`${base}/storage/v1/object/gallery/${row.url.slice(idx + marker.length)}`, {
+    const filter = `cat=eq._site&label=eq.${encodeURIComponent(slot)}`;
+    const endpoint = `${base}/rest/v1/gallery_items`;
+    const q = await fetch(`${endpoint}?${filter}&select=id,url`, { headers: h });
+    if (!q.ok) throw new Error(`read previous photo ${q.status}`);
+    const old = await q.json();
+    const url = reset ? null : `${base}/storage/v1/object/public/gallery/${path}`;
+
+    // Keep the existing photo until its replacement is durably recorded.
+    // A failed write leaves the old metadata and image intact.
+    if (reset) {
+      if (old.length) {
+        const removed = await fetch(`${endpoint}?${filter}`, { method: 'DELETE', headers: h });
+        if (!removed.ok) throw new Error(`reset ${removed.status}`);
+      }
+    } else {
+      const r = await fetch(old.length ? `${endpoint}?${filter}` : endpoint, {
+        method: old.length ? 'PATCH' : 'POST',
+        headers: { ...h, 'Content-Type': 'application/json', Prefer: 'return=representation' },
+        body: JSON.stringify({ cat: '_site', label: slot, cap: '', url }),
+      });
+      if (!r.ok) throw new Error(`save photo ${r.status}`);
+      const rows = await r.json();
+      if (!rows.length || rows.some((row) => row.url !== url)) throw new Error('photo was not saved');
+    }
+
+    // Only clean obsolete storage objects after the metadata write succeeds.
+    // A cleanup failure must not undo a successfully published photo.
+    const marker = `${base}/storage/v1/object/public/gallery/`;
+    const obsolete = new Set(old.map((row) => row.url).filter((u) => u && u !== url && u.startsWith(marker)));
+    for (const stored of obsolete) {
+      try {
+        const removed = await fetch(`${base}/storage/v1/object/gallery/${stored.slice(marker.length)}`, {
           method: 'DELETE',
           headers: h,
         });
-      }
+        if (!removed.ok) console.warn('obsolete site photo cleanup failed', removed.status);
+      } catch (e) { console.warn('obsolete site photo cleanup failed'); }
     }
-    if (old.length) {
-      await fetch(`${base}/rest/v1/gallery_items?cat=eq._site&label=eq.${encodeURIComponent(slot)}`, {
-        method: 'DELETE',
-        headers: h,
-      });
-    }
-
-    if (reset) return res.status(200).json({ slot, url: null });
-
-    const url = `${base}/storage/v1/object/public/gallery/${path}`;
-    const r = await fetch(`${base}/rest/v1/gallery_items`, {
-      method: 'POST',
-      headers: { ...h, 'Content-Type': 'application/json', Prefer: 'return=representation' },
-      body: JSON.stringify({ cat: '_site', label: slot, cap: '', url }),
-    });
-    const rows = await r.json();
-    if (!r.ok) throw new Error(rows.message || `insert ${r.status}`);
-    return res.status(200).json({ slot, url: rows[0].url });
+    return res.status(200).json({ slot, url });
   } catch (e) {
     return res.status(502).json({ error: String((e && e.message) || e) });
   }
