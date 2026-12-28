@@ -17,6 +17,7 @@ create table if not exists public.baptism_certificates (
   place         text not null,
   officiant     text not null,
   contact       text not null default '',    -- email or phone, for the admins only
+  shipping_address jsonb check (shipping_address is null or jsonb_typeof(shipping_address) = 'object'), -- optional private mailing address, admins only
   photo_path    text not null,               -- object path in the "certificates" bucket
   cert_no       text,                        -- assigned on approval
   approved_at   timestamptz
