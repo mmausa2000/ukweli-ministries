@@ -309,7 +309,7 @@ Continue with Google</button>
         listNote.textContent = photos.length + ' item(s) uploaded from the site, grouped by section.';
 
         // group by category, newest-first within each group (API is already newest-first)
-        var groups = {};
+        var groups = Object.create(null);
         photos.forEach(function (p) { (groups[p.cat] = groups[p.cat] || []).push(p); });
         var order = SECTIONS.map(function (s) { return s.key; }).filter(function (k) { return groups[k]; });
         Object.keys(groups).forEach(function (k) { if (order.indexOf(k) < 0) order.push(k); });
@@ -321,7 +321,9 @@ Continue with Google</button>
           var a = document.createElement('a');
           a.href = '#sec-' + k;
           a.style.setProperty('--sc', SEC_COLOR[k] || '#8A7C68');
-          a.innerHTML = '<span class="dot"></span>' + k + '<span class="n">' + groups[k].length + '</span>';
+          a.appendChild(el('span', 'dot'));
+          a.appendChild(document.createTextNode(k));
+          a.appendChild(el('span', 'n', String(groups[k].length)));
           bar.appendChild(a);
         });
         list.appendChild(bar);
@@ -332,7 +334,9 @@ Continue with Google</button>
           var sec = document.createElement('div');
           sec.className = 'sec'; sec.id = 'sec-' + k; sec.style.setProperty('--sc', col);
           var h = document.createElement('div'); h.className = 'sec-h';
-          h.innerHTML = '<span class="dot"></span><h3>' + k + '</h3><span class="n">' + groups[k].length + '</span>';
+          h.appendChild(el('span', 'dot'));
+          h.appendChild(el('h3', null, k));
+          h.appendChild(el('span', 'n', String(groups[k].length)));
           var grid = document.createElement('div'); grid.className = 'grid';
           groups[k].forEach(function (p) { grid.appendChild(buildPhotoTile(p)); });
           sec.appendChild(h); sec.appendChild(grid);
