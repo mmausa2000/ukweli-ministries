@@ -146,6 +146,19 @@ export async function createRequest(body, origin) {
   const photo = String((body || {}).photo_path || '');
   if (!PHOTO_RE.test(photo)) return { status: 400, body: { error: 'Please add a passport photo.' } };
 
+  // A pending certificate must reference an actual uploaded photo, not merely a
+  // path with a valid name. A repeated use of the same photo is not a new request.
+  const uploaded = await fetch(`${base()}/storage/v1/object/${BUCKET}/${photo}`, {
+    method: 'HEAD', headers: sr(),
+  });
+  if (uploaded.status === 400 || uploaded.status === 404) {
+    return { status: 400, body: { error: 'Please finish uploading the passport photo first.' } };
+  }
+  if (!uploaded.ok) throw new Error(`photo upload check ${uploaded.status}`);
+  const existing = await fetch(`${base()}/rest/v1/baptism_certificates?photo_path=eq.${encodeURIComponent(photo)}&select=id&limit=1`, { headers: sr() });
+  if (!existing.ok) throw new Error(`certificate check ${existing.status}`);
+  if ((await existing.json()).length) return { status: 409, body: { error: 'This photo was already submitted. Check your saved request link.' } };
+
   const access_key = randomBytes(16).toString('hex');
   const r = await fetch(`${base()}/rest/v1/baptism_certificates`, {
     method: 'POST',
