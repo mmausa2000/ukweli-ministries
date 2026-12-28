@@ -196,9 +196,18 @@ div.apps-grid .card-app>div:last-child>span{font-size:13px!important}
 .brand-mark{width:36px;height:36px}
 .brand-text>span:first-child{font-size:23px}
 }
+@media(max-width:600px){.explore-grid{grid-template-columns:1fr!important;gap:14px!important}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js" defer></script>
 <script src="assets/auth.js" defer></script>
+<script>
+(function () {
+  var legacy = {'#worship':'/worship','#watch':'/watch','#apps':'/apps','#give':'/give'};
+  function routeLegacy(){ if (legacy[window.location.hash]) window.location.replace(legacy[window.location.hash]+window.location.search); }
+  routeLegacy();
+  window.addEventListener('hashchange',routeLegacy);
+})();
+</script>
 </head>
 <body>
 
@@ -219,18 +228,18 @@ div.apps-grid .card-app>div:last-child>span{font-size:13px!important}
 <span class="brand-text"><span>Ukweli</span><span>Ministries</span></span>
 </a>
 <div class="nav-links" id="site-menu" style="display:flex;align-items:center;gap:30px;flex-wrap:wrap;justify-content:flex-end;flex:1 1 auto">
-<a href="#worship" class="nav-link" style="font:600 14.5px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;color:#3F382E;text-decoration:none;transition:color .18s">Worship</a>
-<a href="#watch" class="nav-link" style="font:600 14.5px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;color:#3F382E;text-decoration:none;transition:color .18s">Watch</a>
+<a href="/worship" class="nav-link" style="font:600 14.5px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;color:#3F382E;text-decoration:none;transition:color .18s">Worship</a>
+<a href="/watch" class="nav-link" style="font:600 14.5px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;color:#3F382E;text-decoration:none;transition:color .18s">Watch</a>
 <a href="/about" class="nav-link" style="font:600 14.5px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;color:#3F382E;text-decoration:none;transition:color .18s">About</a>
 <a href="/missions" class="nav-link" style="font:600 14.5px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;color:#3F382E;text-decoration:none;transition:color .18s">Missions</a>
 <a href="/gallery" class="nav-link" style="font:600 14.5px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;color:#3F382E;text-decoration:none;transition:color .18s">Gallery</a>
-<a href="#apps" class="nav-link m-only" style="font:600 14.5px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;color:#3F382E;text-decoration:none;transition:color .18s">Apps</a>
+<a href="/apps" class="nav-link m-only" style="font:600 14.5px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;color:#3F382E;text-decoration:none;transition:color .18s">Apps</a>
 <a href="/baptism-certificate" class="nav-link m-only" style="font:600 14.5px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;color:#3F382E;text-decoration:none;transition:color .18s">Baptism Certificate</a>
-<a href="#give" class="nav-link m-only" style="font:600 14.5px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;color:#3F382E;text-decoration:none;transition:color .18s">Give</a>
+<a href="/give" class="nav-link m-only" style="font:600 14.5px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;color:#3F382E;text-decoration:none;transition:color .18s">Give</a>
 </div>
 <div class="header-actions">
 <span id="auth-nav"></span>
-<a href="#give" class="head-give">Give</a>
+<a href="/give" class="head-give">Give</a>
 <a href="https://www.youtube.com/c/UkweliMinistries" target="_blank" rel="noopener" class="btn-clay" style="display:inline-flex;align-items:center;gap:8px;padding:11px 18px;background:var(--clay,#B0542F);color:#FBF8F2;font:600 14px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;border-radius:var(--r,14px);text-decoration:none;box-shadow:0 1px 2px rgba(33,26,18,.16);transition:filter .18s,transform .18s"><span style="width:6px;height:6px;border-radius:50%;background:#FBF8F2;animation:livePulse 2.4s infinite"></span>Watch Live</a>
 <button class="nav-burger" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-menu"><span></span><span></span><span></span></button>
 </div>
@@ -264,7 +273,7 @@ div.apps-grid .card-app>div:last-child>span{font-size:13px!important}
 <p style="max-width:520px;font-size:18px;line-height:1.68;color:#5B5044;margin:26px 0 0">We are one worldwide family of Churches of Christ — gathered across the USA, Europe, and East Africa, with our home in Iowa City and a media ministry carrying the Word to tens of thousands.</p>
 <div style="display:flex;flex-wrap:wrap;gap:14px;margin-top:34px">
 <a href="https://www.youtube.com/c/UkweliMinistries" target="_blank" rel="noopener" class="btn-clay glow" style="display:inline-flex;align-items:center;gap:10px;padding:16px 28px;background:var(--clay,#B0542F);color:#FBF8F2;font:600 15px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;border-radius:var(--r,14px);text-decoration:none;box-shadow:0 1px 2px rgba(33,26,18,.16);transition:filter .18s,transform .18s,box-shadow .18s">Watch Live</a>
-<a href="#worship" class="btn-ink lift" style="display:inline-flex;align-items:center;gap:10px;padding:16px 26px;background:transparent;color:#211A12;font:600 15px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;border-radius:var(--r,14px);text-decoration:none;border:1px solid rgba(33,26,18,.22);transition:all .18s">Plan a Visit</a>
+<a href="/worship" class="btn-ink lift" style="display:inline-flex;align-items:center;gap:10px;padding:16px 26px;background:transparent;color:#211A12;font:600 15px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;border-radius:var(--r,14px);text-decoration:none;border:1px solid rgba(33,26,18,.22);transition:all .18s">Plan a Visit</a>
 </div>
 <div style="display:flex;align-items:center;gap:14px;margin-top:30px;font:500 14px/1.5 'Hanken Grotesk','Hanken Fallback',sans-serif;color:#8A7C68">
 <span>IBADA · Sundays 9:00 AM</span><span style="width:4px;height:4px;border-radius:50%;background:var(--clay,#B0542F);opacity:.6"></span><span>2401 Scott Blvd SE, Iowa City</span>
@@ -309,118 +318,38 @@ div.apps-grid .card-app>div:last-child>span{font-size:13px!important}
 </div>
 </div>
 
-<!-- WORSHIP -->
-<section id="worship" style="padding:104px 32px">
-<div style="max-width:1180px;margin:0 auto;display:flex;flex-wrap:wrap;gap:52px 60px;align-items:center">
-<div style="flex:1 1 400px">
-<div style="font:600 12px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--clay,#B0542F);margin-bottom:16px">Worship · IBADA</div>
-<h2 style="font-family:'Cormorant Garamond','Cormorant Fallback',serif;font-weight:500;font-size:clamp(34px,4.4vw,54px);line-height:1.06;letter-spacing:-.01em;color:#211A12;margin:0 0 20px">Come and worship with us</h2>
-<p style="max-width:520px;font-size:17px;line-height:1.7;color:#5B5044;margin:0 0 20px">Each Sunday’s service gathers us around Scripture, prayer, singing, and communion, with a welcome for every language and every visitor.</p>
-<div style="display:flex;flex-direction:column;gap:12px;max-width:480px">
-<div style="display:flex;align-items:flex-start;gap:12px"><span style="width:7px;height:7px;border-radius:50%;background:var(--clay,#B0542F);margin-top:7px;flex-shrink:0"></span><span style="font-size:15.5px;line-height:1.55;color:#5B5044">Teaching straight from the New Testament</span></div>
-<div style="display:flex;align-items:flex-start;gap:12px"><span style="width:7px;height:7px;border-radius:50%;background:var(--clay,#B0542F);margin-top:7px;flex-shrink:0"></span><span style="font-size:15.5px;line-height:1.55;color:#5B5044">Worship in song, led in Swahili &amp; English</span></div>
-<div style="display:flex;align-items:flex-start;gap:12px"><span style="width:7px;height:7px;border-radius:50%;background:var(--clay,#B0542F);margin-top:7px;flex-shrink:0"></span><span style="font-size:15.5px;line-height:1.55;color:#5B5044">A warm meal and community after the service</span></div>
-<div style="display:flex;align-items:flex-start;gap:12px"><span style="width:7px;height:7px;border-radius:50%;background:var(--clay,#B0542F);margin-top:7px;flex-shrink:0"></span><span style="font-size:15.5px;line-height:1.55;color:#5B5044">Streamed live, so the family worldwide worships as one</span></div>
-</div>
-</div>
-<div style="flex:1 1 340px">
-<div style="background:#FBF8F2;border:1px solid #EAE1D1;border-radius:var(--rlg,22px);padding:9px;box-shadow:0 26px 56px -34px rgba(33,26,18,.4)">
-<div class="map-frame" style="aspect-ratio:16/10;border-radius:calc(var(--rlg,22px) - 8px);overflow:hidden;border:1px solid #E7DECF">
-<iframe src="https://www.google.com/maps?q=2401+Scott+Blvd+SE,+Iowa+City,+IA+52240&amp;output=embed" title="Map — Ukweli Church of Christ, 2401 Scott Blvd SE, Iowa City" style="width:100%;height:100%;border:0;display:block" loading="lazy" allowfullscreen referrerpolicy="no-referrer-when-downgrade"></iframe>
-</div>
-<div style="padding:24px 20px 20px">
-<div style="display:flex;align-items:baseline;gap:12px;margin-bottom:16px"><span style="font-family:'Cormorant Garamond','Cormorant Fallback',serif;font-weight:600;font-size:30px;color:#211A12">Sundays</span><span style="font:600 16px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;color:var(--clay,#B0542F)">9:00 AM</span></div>
-<div style="font-size:15px;line-height:1.5;color:#5B5044;margin-bottom:20px">Ukweli Church of Christ<br>2401 Scott Blvd SE, Iowa City, IA 52240<br><span style="font-size:13.5px;color:#8A7C68">Second location: 2551 Aster Ave, Iowa City, IA 52245</span></div>
-<div style="display:flex;flex-wrap:wrap;gap:11px">
-<a href="https://www.google.com/maps/search/?api=1&amp;query=2401+Scott+Blvd+SE+Iowa+City+IA+52240" target="_blank" rel="noopener" class="btn-ink" style="flex:1 1 auto;text-align:center;padding:13px 18px;background:transparent;color:#211A12;font:600 14px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;border-radius:var(--r,14px);text-decoration:none;border:1px solid rgba(33,26,18,.2);transition:all .18s">Get Directions</a>
-<a href="https://www.youtube.com/c/UkweliMinistries" target="_blank" rel="noopener" class="btn-clay-flat" style="flex:1 1 auto;text-align:center;padding:13px 18px;background:var(--clay,#B0542F);color:#FBF8F2;font:600 14px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;border-radius:var(--r,14px);text-decoration:none;transition:filter .18s">Watch Online</a>
-</div>
-</div>
-</div>
-</div>
-</div>
-</section>
-
-<!-- WATCH / MEDIA -->
-<section id="watch" style="padding:104px 32px;background:#221A12;color:#EDE3D2">
+<!-- EXPLORE -->
+<section style="padding:64px 32px;background:#FBF8F2;border-bottom:1px solid #E7DECF">
 <div style="max-width:1180px;margin:0 auto">
-<div style="max-width:660px;margin-bottom:44px">
-<div style="font:600 12px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--wheat,#C0913C);margin-bottom:16px">The broadcast</div>
-<h2 style="font-family:'Cormorant Garamond','Cormorant Fallback',serif;font-weight:500;font-size:clamp(34px,4.4vw,54px);line-height:1.06;letter-spacing:-.01em;color:#F6EEDE;margin:0 0 16px">A pulpit that reaches the world</h2>
-<p style="font-size:17px;line-height:1.7;color:#C4B79F;margin:0">Every service is broadcast live. Tens of thousands join from every continent — Iowa to Nairobi to Dar es Salaam — worshiping together as one family across the oceans.</p>
+<div style="max-width:600px;margin-bottom:30px">
+<div style="font:600 12px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:#B0542F;margin-bottom:12px">Explore Ukweli</div>
+<h2 style="font:500 clamp(34px,4.4vw,54px)/1.06 'Cormorant Garamond','Cormorant Fallback',serif;color:#211A12;margin:0">Find what you need</h2>
 </div>
-<div style="display:flex;flex-wrap:wrap;gap:26px;align-items:stretch;margin-bottom:26px">
-<a id="feat-link" href="https://www.youtube.com/watch?v=jH-ZvhfceRw" target="_blank" rel="noopener" style="flex:1 1 460px;text-decoration:none;display:block;position:relative;border-radius:var(--rlg,22px);overflow:hidden;border:1px solid rgba(237,227,210,.14)">
-<div style="aspect-ratio:16/9;background:#2A2018;display:grid;place-items:center;position:relative">
-<img loading="lazy" decoding="async" id="feat-img" src="assets/sm/yt-jH-ZvhfceRw.webp" alt="Featured Ukweli video" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover">
-<div style="position:relative;width:78px;height:78px;border-radius:50%;background:rgba(247,242,234,.14);border:1px solid rgba(247,242,234,.5);display:grid;place-items:center;backdrop-filter:blur(3px)"><div style="width:0;height:0;border-style:solid;border-width:12px 0 12px 20px;border-color:transparent transparent transparent #F7F2EA;margin-left:5px"></div></div>
-<span style="position:absolute;top:16px;left:16px;display:inline-flex;align-items:center;gap:7px;background:var(--clay,#B0542F);color:#FBF8F2;font:600 11px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:6px 11px;border-radius:8px"><span style="width:6px;height:6px;border-radius:50%;background:#FBF8F2"></span>Featured Video</span>
-</div>
-<div style="padding:20px 22px;background:#2A2018;display:flex;align-items:center;justify-content:space-between;gap:16px">
-<div><div style="font-family:'Cormorant Garamond','Cormorant Fallback',serif;font-weight:600;font-size:24px;color:#F6EEDE" id="feat-title">IBADA 24 · 2026</div><div style="font:500 13px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;color:#A2917A;margin-top:4px">From our YouTube channel</div></div>
-<span style="font:600 13.5px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;color:var(--wheat,#C0913C);white-space:nowrap">Watch ↗</span>
-</div>
-</a>
-<div style="flex:1 1 300px;display:flex;flex-direction:column;gap:16px">
-<div style="flex:1;background:#2A2018;border:1px solid rgba(237,227,210,.1);border-radius:var(--rlg,22px);padding:28px 26px;display:flex;flex-direction:column;justify-content:center">
-<div style="font-family:'Cormorant Garamond','Cormorant Fallback',serif;font-weight:500;font-size:clamp(46px,6vw,60px);line-height:1;color:var(--wheat,#C0913C)">40,000+</div>
-<div style="font:600 13px/1.3 'Hanken Grotesk','Hanken Fallback',sans-serif;letter-spacing:.05em;color:#C4B79F;margin-top:8px">subscribers worshiping with us on YouTube</div>
-</div>
-<a href="https://www.youtube.com/c/UkweliMinistries" target="_blank" rel="noopener" class="btn-clay" style="text-align:center;padding:15px 20px;background:var(--clay,#B0542F);color:#FBF8F2;font:600 14.5px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;border-radius:var(--r,14px);text-decoration:none;transition:filter .18s,transform .18s">Subscribe on YouTube</a>
-<a href="https://www.youtube.com/playlist?list=PL-ZcUiVCpiQRciPYAJ85sVsHKtynf4-VQ" target="_blank" rel="noopener" class="btn-cream" style="text-align:center;padding:15px 20px;background:transparent;color:#EDE3D2;font:600 14.5px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;border-radius:var(--r,14px);text-decoration:none;border:1px solid rgba(237,227,210,.28);transition:all .18s">All live broadcasts</a>
-</div>
-</div>
-<div class="recent-row" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px">
-<a id="vid1" href="https://www.youtube.com/watch?v=9I3uzx7fmDw" target="_blank" rel="noopener" class="thumb" style="text-decoration:none;border-radius:var(--r,14px);overflow:hidden;border:1px solid rgba(237,227,210,.12);transition:transform .2s">
-<div style="aspect-ratio:16/9;background:#2C2319"><img loading="lazy" decoding="async" id="vimg1" src="assets/sm/yt-9I3uzx7fmDw.webp" alt="IBADA 23 — Mkristo sio wa kualikwa" style="width:100%;height:100%;object-fit:cover"></div>
-<div style="padding:14px 16px;background:#2A2018"><div style="font-family:'Cormorant Garamond','Cormorant Fallback',serif;font-weight:600;font-size:19px;color:#F6EEDE" id="vt1">IBADA 23 · 2026</div></div>
-</a>
-<a id="vid2" href="https://www.youtube.com/watch?v=5Ip4Px_Rq_k" target="_blank" rel="noopener" class="thumb" style="text-decoration:none;border-radius:var(--r,14px);overflow:hidden;border:1px solid rgba(237,227,210,.12);transition:transform .2s">
-<div style="aspect-ratio:16/9;background:#2C2319"><img loading="lazy" decoding="async" id="vimg2" src="assets/sm/yt-5Ip4Px_Rq_k.webp" alt="IBADA 22 — Jinsi ya kutumia fursa ya maombi" style="width:100%;height:100%;object-fit:cover"></div>
-<div style="padding:14px 16px;background:#2A2018"><div style="font-family:'Cormorant Garamond','Cormorant Fallback',serif;font-weight:600;font-size:19px;color:#F6EEDE" id="vt2">IBADA 22 · 2026</div></div>
-</a>
-<a id="vid3" href="https://www.youtube.com/watch?v=fkyZ7G2vC9Y" target="_blank" rel="noopener" class="thumb" style="text-decoration:none;border-radius:var(--r,14px);overflow:hidden;border:1px solid rgba(237,227,210,.12);transition:transform .2s">
-<div style="aspect-ratio:16/9;background:#2C2319"><img loading="lazy" decoding="async" id="vimg3" src="assets/sm/yt-fkyZ7G2vC9Y.webp" alt="IBADA 21 — Kuendelea kubadilishwa na Bwana" style="width:100%;height:100%;object-fit:cover"></div>
-<div style="padding:14px 16px;background:#2A2018"><div style="font-family:'Cormorant Garamond','Cormorant Fallback',serif;font-weight:600;font-size:19px;color:#F6EEDE" id="vt3">IBADA 21 · 2026</div></div>
-</a>
-<a href="https://www.facebook.com/ukweliministries/photos/" target="_blank" rel="noopener" class="thumb" style="text-decoration:none;border-radius:var(--r,14px);overflow:hidden;border:1px solid rgba(237,227,210,.12);display:flex;align-items:center;justify-content:center;background:#2A2018;transition:transform .2s">
-<div style="padding:22px;text-align:center"><div style="font-family:'Cormorant Garamond','Cormorant Fallback',serif;font-weight:600;font-size:19px;color:#F6EEDE">More on Facebook</div><div style="font:600 12px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;color:var(--wheat,#C0913C);margin-top:8px">Photos &amp; updates ↗</div></div>
-</a>
+<div class="explore-grid" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px">
+<article id="worship" style="padding:clamp(20px,3vw,28px);border:1px solid #E0D6C4;border-radius:18px;background:#F7F2EA;display:flex;flex-direction:column;align-items:flex-start;min-width:0">
+<h3 style="font:600 28px/1.15 'Cormorant Garamond','Cormorant Fallback',serif;color:#211A12;margin:0 0 10px">Worship &amp; visit</h3>
+<p style="font-size:15.5px;line-height:1.6;margin:0 0 18px;max-width:400px">Join IBADA Sundays at 9:00 AM in Iowa City. Find service details and directions.</p>
+<a href="/worship" class="btn-ink lift" style="display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 16px;border:1px solid rgba(33,26,18,.24);border-radius:14px;color:#211A12;text-decoration:none;font-weight:600;margin-top:auto">Plan a visit →</a>
+</article>
+<article id="watch" style="padding:clamp(20px,3vw,28px);border:1px solid #E0D6C4;border-radius:18px;background:#F7F2EA;display:flex;flex-direction:column;align-items:flex-start;min-width:0">
+<h3 style="font:600 28px/1.15 'Cormorant Garamond','Cormorant Fallback',serif;color:#211A12;margin:0 0 10px">Watch</h3>
+<p style="font-size:15.5px;line-height:1.6;margin:0 0 18px;max-width:400px">Watch IBADA, browse recent messages, and follow our worldwide broadcasts.</p>
+<a href="/watch" class="btn-ink lift" style="display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 16px;border:1px solid rgba(33,26,18,.24);border-radius:14px;color:#211A12;text-decoration:none;font-weight:600;margin-top:auto">Watch broadcasts →</a>
+</article>
+<article id="apps" style="padding:clamp(20px,3vw,28px);border:1px solid #E0D6C4;border-radius:18px;background:#F7F2EA;display:flex;flex-direction:column;align-items:flex-start;min-width:0">
+<h3 style="font:600 28px/1.15 'Cormorant Garamond','Cormorant Fallback',serif;color:#211A12;margin:0 0 10px">Our apps</h3>
+<p style="font-size:15.5px;line-height:1.6;margin:0 0 18px;max-width:400px">Explore BibleArcade and YouLive, tools for Bible readers and churches.</p>
+<a href="/apps" class="btn-ink lift" style="display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 16px;border:1px solid rgba(33,26,18,.24);border-radius:14px;color:#211A12;text-decoration:none;font-weight:600;margin-top:auto">Explore apps →</a>
+</article>
+<article id="give" style="padding:clamp(20px,3vw,28px);border:1px solid #E0D6C4;border-radius:18px;background:#F7F2EA;display:flex;flex-direction:column;align-items:flex-start;min-width:0">
+<h3 style="font:600 28px/1.15 'Cormorant Garamond','Cormorant Fallback',serif;color:#211A12;margin:0 0 10px">Give</h3>
+<p style="font-size:15.5px;line-height:1.6;margin:0 0 18px;max-width:400px">Support worship, broadcasts, compassion and missions with PayPal, Cash App or M-Pesa.</p>
+<a href="/give" class="btn-ink lift" style="display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:11px 16px;border:1px solid rgba(33,26,18,.24);border-radius:14px;color:#211A12;text-decoration:none;font-weight:600;margin-top:auto">View giving options →</a>
+</article>
 </div>
 </div>
 </section>
 
-<!-- GIVE -->
-<section id="give" style="padding:104px 32px;background:radial-gradient(circle at 15% 15%,rgba(176,84,47,.07),transparent 42%),radial-gradient(circle at 85% 85%,rgba(192,145,60,.09),transparent 42%),#EFE6D4">
-<div style="max-width:720px;margin:0 auto;text-align:center">
-<div style="font:600 12px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--clay,#B0542F);margin-bottom:18px">Give</div>
-<h2 style="font-family:'Cormorant Garamond','Cormorant Fallback',serif;font-weight:500;font-size:clamp(36px,5vw,58px);line-height:1.04;letter-spacing:-.01em;color:#211A12;margin:0 0 20px">Sow into the truth</h2>
-<p style="font-size:17.5px;line-height:1.72;color:#5B5044;margin:0 auto 32px;max-width:560px">Your gift sustains Sunday worship, the broadcast that reaches thousands, compassion for the vulnerable, the apps we build, and our partners in Africa. Every seed matters.</p>
-<div style="display:flex;flex-wrap:wrap;gap:14px;justify-content:center">
-<a href="https://www.paypal.com/donate/?hosted_button_id=9PBZMQ9SR92A6" target="_blank" rel="noopener" class="btn-clay glow-give" style="display:inline-flex;align-items:center;gap:9px;padding:16px 30px;background:var(--clay,#B0542F);color:#FBF8F2;font:600 15px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;border-radius:var(--r,14px);text-decoration:none;box-shadow:0 1px 2px rgba(33,26,18,.16);transition:filter .18s,transform .18s,box-shadow .18s">Give Once</a>
-<a href="https://www.paypal.com/donate/?hosted_button_id=9PBZMQ9SR92A6" target="_blank" rel="noopener" class="btn-ink lift" style="display:inline-flex;align-items:center;gap:9px;padding:16px 28px;background:transparent;color:#211A12;font:600 15px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;border-radius:var(--r,14px);text-decoration:none;border:1px solid rgba(33,26,18,.24);transition:all .18s">Partner Monthly</a>
-<a href="https://cash.app/$mchungajiselemani" target="_blank" rel="noopener" class="btn-ink lift" style="display:inline-flex;align-items:center;gap:9px;padding:16px 28px;background:transparent;color:#211A12;font:600 15px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;border-radius:var(--r,14px);text-decoration:none;border:1px solid rgba(33,26,18,.24);transition:all .18s">Cash App</a>
-</div>
-<p style="font-size:14px;line-height:1.6;color:#5B5044;margin:14px auto 0;max-width:520px">For monthly giving, select “Make this a monthly donation” on PayPal. Cash App: <strong>$mchungajiselemani</strong>.</p>
-<div role="group" aria-label="M-Pesa giving" style="max-width:560px;margin:28px auto 0">
-<h3 style="margin:0 0 14px;color:#211A12;font:600 23px/1.2 'Cormorant Garamond','Cormorant Fallback',serif">M-Pesa</h3>
-<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;text-align:left">
-<div style="padding:16px 18px;border:1px solid rgba(33,26,18,.16);border-radius:var(--r,14px);background:rgba(251,248,242,.45)">
-<div style="font:600 13px/1.3 'Hanken Grotesk','Hanken Fallback',sans-serif;color:var(--clay,#B0542F)">Tanzania</div>
-<strong style="display:block;margin:6px 0;color:#211A12;font-size:18px;user-select:all">+255 746 611 332</strong>
-<div style="font-size:14px;color:#5B5044">Amosi Daudi Kaswahili</div>
-</div>
-<div style="padding:16px 18px;border:1px solid rgba(33,26,18,.16);border-radius:var(--r,14px);background:rgba(251,248,242,.45)">
-<div style="font:600 13px/1.3 'Hanken Grotesk','Hanken Fallback',sans-serif;color:var(--clay,#B0542F)">Kenya</div>
-<strong style="display:block;margin:6px 0;color:#211A12;font-size:18px;user-select:all">+254 768 626 323</strong>
-<div style="font-size:14px;color:#5B5044">Meshak Mausa</div>
-</div>
-</div>
-<p style="font-size:13px;line-height:1.6;color:#5B5044;margin:12px auto 0">Send using M-Pesa and confirm the recipient's name before completing your gift.</p>
-</div>
-<p style="font-size:13px;line-height:1.6;color:#8A7C68;margin:26px auto 0;max-width:520px">Ukweli Ministries is an Iowa nonprofit and a 501(c)(3) church. Gifts are tax-deductible. EIN 42-3528698.</p>
-</div>
-</section>
 
 <!-- ABOUT TEASER -->
 <section id="mission" style="padding:96px 32px;background:#FBF8F2;border-bottom:1px solid #EFE7D8">
@@ -430,35 +359,6 @@ div.apps-grid .card-app>div:last-child>span{font-size:13px!important}
 <div style="font:600 13px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;letter-spacing:.18em;text-transform:uppercase;color:var(--clay,#B0542F)">John 8:32</div>
 <p style="max-width:600px;font-size:17px;line-height:1.7;color:#5B5044;margin:4px 0 0">A non-denominational Church of Christ, one family across the USA, Europe, Kenya, Tanzania, and DR Congo. The Bible is the authority of all our teaching.</p>
 <a href="/about" class="btn-ink lift" style="display:inline-flex;align-items:center;gap:9px;margin-top:8px;padding:15px 26px;background:transparent;color:#211A12;font:600 15px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;border-radius:var(--r,14px);text-decoration:none;border:1px solid rgba(33,26,18,.22);transition:all .18s">Meet the family →</a>
-</div>
-</section>
-
-<!-- APPS -->
-<section id="apps" style="padding:104px 32px">
-<div style="max-width:1180px;margin:0 auto">
-<div style="max-width:660px;margin-bottom:46px">
-<div style="font:600 12px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;letter-spacing:.2em;text-transform:uppercase;color:var(--clay,#B0542F);margin-bottom:16px">Software for the church</div>
-<h2 style="font-family:'Cormorant Garamond','Cormorant Fallback',serif;font-weight:500;font-size:clamp(34px,4.4vw,54px);line-height:1.06;letter-spacing:-.01em;color:#211A12;margin:0 0 16px">Apps that put Scripture in hand</h2>
-<p style="font-size:17px;line-height:1.7;color:#5B5044;margin:0">Our team builds tools used by Bible readers and churches, part of carrying the truth into everyday life. Tech is also a mission of its own for us: reaching young believers through technology, and teaching them how engineering can serve the Gospel today. <a href="/missions#tech" style="color:var(--clay,#B0542F);font-weight:600;text-decoration:none">More about our secondary missions →</a></p>
-</div>
-<div class="apps-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:24px">
-<a href="https://biblearcade.app" target="_blank" rel="noopener" class="card-app" style="text-decoration:none;background:#FBF8F2;border:1px solid #EAE1D1;border-radius:var(--rlg,22px);overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s,border-color .2s">
-<div style="aspect-ratio:16/10;border-bottom:1px solid #EAE1D1;overflow:hidden"><img loading="lazy" decoding="async" src="assets/sm/biblearcade.webp" data-slot="app-biblearcade" alt="BibleArcade — read, memorize, quiz, and arcade dashboard" style="width:100%;height:100%;object-fit:cover;object-position:top"></div>
-<div style="padding:26px 26px 28px">
-<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><span style="font-family:'Cormorant Garamond','Cormorant Fallback',serif;font-weight:600;font-size:26px;color:#211A12">BibleArcade</span><span style="font:600 10.5px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--clay,#B0542F);background:rgba(176,84,47,.1);padding:5px 9px;border-radius:6px">For readers</span></div>
-<p style="font-size:15.5px;line-height:1.62;color:#5B5044;margin:0 0 16px">Scripture, turned into a game you want to come back to. Read through the books, memorize chapter by chapter, quiz until it sticks, then race your friends in the arcade. Daily Bible reading becomes the best part of the day.</p>
-<span style="font:600 14px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;color:var(--clay,#B0542F)">biblearcade.app ↗</span>
-</div>
-</a>
-<a href="https://youlive.me" target="_blank" rel="noopener" class="card-app" style="text-decoration:none;background:#FBF8F2;border:1px solid #EAE1D1;border-radius:var(--rlg,22px);overflow:hidden;display:flex;flex-direction:column;transition:transform .2s,box-shadow .2s,border-color .2s">
-<div style="aspect-ratio:16/10;border-bottom:1px solid #EAE1D1;overflow:hidden"><img loading="lazy" decoding="async" src="assets/sm/youlive.webp" data-slot="app-youlive" alt="YouLive — live broadcast studio for your ministry" style="width:100%;height:100%;object-fit:cover;object-position:top"></div>
-<div style="padding:26px 26px 28px">
-<div style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><span style="font-family:'Cormorant Garamond','Cormorant Fallback',serif;font-weight:600;font-size:26px;color:#211A12">YouLive</span><span style="font:600 10.5px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--clay,#B0542F);background:rgba(176,84,47,.1);padding:5px 9px;border-radius:6px">For churches</span></div>
-<p style="font-size:15.5px;line-height:1.62;color:#5B5044;margin:0 0 16px">A live streaming studio built for churches, by a church that goes live every single week. Go live straight from a browser, no studio and no crew, and your members worship with you from anywhere on earth. It is the engine behind our own broadcast.</p>
-<span style="font:600 14px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;color:var(--clay,#B0542F)">youlive.me ↗</span>
-</div>
-</a>
-</div>
 </div>
 </section>
 
@@ -514,13 +414,13 @@ div.apps-grid .card-app>div:last-child>span{font-size:13px!important}
 <div style="font:600 12px/1 'Hanken Grotesk','Hanken Fallback',sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#8A7C64;margin-bottom:16px">Explore</div>
 <div style="display:flex;flex-direction:column;gap:10px">
 <a href="/about" class="f-link" style="font-size:14.5px;color:#C9BCA6;text-decoration:none;transition:color .18s">About</a>
-<a href="#worship" class="f-link" style="font-size:14.5px;color:#C9BCA6;text-decoration:none;transition:color .18s">Worship</a>
-<a href="#watch" class="f-link" style="font-size:14.5px;color:#C9BCA6;text-decoration:none;transition:color .18s">Watch</a>
-<a href="#apps" class="f-link" style="font-size:14.5px;color:#C9BCA6;text-decoration:none;transition:color .18s">Apps</a>
+<a href="/worship" class="f-link" style="font-size:14.5px;color:#C9BCA6;text-decoration:none;transition:color .18s">Worship</a>
+<a href="/watch" class="f-link" style="font-size:14.5px;color:#C9BCA6;text-decoration:none;transition:color .18s">Watch</a>
+<a href="/apps" class="f-link" style="font-size:14.5px;color:#C9BCA6;text-decoration:none;transition:color .18s">Apps</a>
 <a href="/missions" class="f-link" style="font-size:14.5px;color:#C9BCA6;text-decoration:none;transition:color .18s">Secondary Missions</a>
 <a href="/gallery" class="f-link" style="font-size:14.5px;color:#C9BCA6;text-decoration:none;transition:color .18s">Gallery</a>
 <a href="/baptism-certificate" class="f-link" style="font-size:14.5px;color:#C9BCA6;text-decoration:none;transition:color .18s">Baptism Certificate</a>
-<a href="#give" class="f-link" style="font-size:14.5px;color:#C9BCA6;text-decoration:none;transition:color .18s">Give</a>
+<a href="/give" class="f-link" style="font-size:14.5px;color:#C9BCA6;text-decoration:none;transition:color .18s">Give</a>
 </div>
 </div>
 <div>
@@ -655,54 +555,6 @@ div.apps-grid .card-app>div:last-child>span{font-size:13px!important}
     });
   });
 
-  // Keep the Watch section on the latest broadcasts (via /api/latest-videos,
-  // a Vercel function reading the YouTube channel feed). Falls back to the
-  // baked-in cards if unreachable.
-  function setYouTubeThumbnail(img, videoId) {
-    var maxres = 'https://i.ytimg.com/vi/' + videoId + '/maxresdefault.jpg';
-    var fallback = 'https://i.ytimg.com/vi/' + videoId + '/hqdefault.jpg';
-
-    img.onerror = function () {
-      img.onerror = null;
-      img.onload = null;
-      img.src = fallback;
-    };
-    img.onload = function () {
-      // YouTube returns a real 200 response for its small gray "thumbnail not
-      // ready" image, so onerror never fires. Detect that placeholder by its
-      // dimensions and swap in the universally available HQ thumbnail.
-      if (img.naturalWidth < 300 || img.naturalHeight < 180) {
-        img.onerror = null;
-        img.onload = null;
-        img.src = fallback;
-      }
-    };
-    img.src = maxres;
-  }
-
-  fetch('/api/latest-videos')
-    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
-    .then(function (v) {
-      if (!v || !v.featured) return;
-      var f = v.featured;
-      var fl = document.getElementById('feat-link');
-      fl.href = 'https://www.youtube.com/watch?v=' + f.id;
-      var fi = document.getElementById('feat-img');
-      fi.alt = f.title || f.label || "Featured Ukweli video";
-      setYouTubeThumbnail(fi, f.id);
-      document.getElementById('feat-title').textContent = f.label;
-      (v.recent || []).slice(0, 3).forEach(function (r2, i) {
-        var a = document.getElementById('vid' + (i + 1));
-        var im = document.getElementById('vimg' + (i + 1));
-        var t = document.getElementById('vt' + (i + 1));
-        if (!a || !im || !t) return;
-        a.href = 'https://www.youtube.com/watch?v=' + r2.id;
-        im.alt = r2.title || r2.label || "Ukweli video";
-        setYouTubeThumbnail(im, r2.id);
-        t.textContent = r2.label;
-      });
-    })
-    .catch(function () {});
 })();
 </script>
 </body>
